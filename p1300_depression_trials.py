@@ -1,7 +1,6 @@
 """First displacement checks for paired armament and depression trials."""
 import argparse
 import base64
-from collections import Counter
 from hashlib import sha256
 import json
 import math
@@ -85,9 +84,14 @@ if __name__ == "__main__":
     target.unlink(missing_ok=True)
     report = {}
     cases = [("airap",0),("airu",1),("airn",2),("airbeam",3),("airplasma",4),
-             ("airga",5),("airfg",6),("airbs",7),("airm4",8),("airm6",9)]
+             ("airga",5),("airfg",6),("airbs",7),("airm4",8),("airm6",9),
+             ("particle",10),("corpuscle",11),("c215",17)]
     for tag,kind in cases:
-        report[tag] = compare(args.captures,tag,kind,1,True)
+        report[tag] = compare(args.captures,tag,kind,1,kind < 10)
         shot = report[tag]["shots"][0]
+        check(shot["selected"] == (kind not in (3,4,5)), "unexpected correction")
+        check(abs(shot["patched"]-shot["launch"]) < .1, "residual over tolerance")
+        if kind >= 10:
+            check(shot["launch"] > 70, "not a positive high-angle trial")
         print(tag, *(round(shot[key],4) for key in ("launch","baseline","patched")))
     target.write_text(json.dumps(report, indent=2)+"\n", encoding="utf-8")

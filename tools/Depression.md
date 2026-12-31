@@ -40,3 +40,19 @@ first displacement against velocity/30 within 0.0001 units, and
 records private input hashes. Launch time and allocation depend on
 the checkpoint. Only one first shot is scored per arm and row.
 Single-stage reconstruction used Python 3.9 on the same inputs.
+
+## Additional upward fire on Rusty Nail
+
+The same numerical checks were also applied to three additional W1
+rows at +76°, 38 samples per arm, using the same PPSSPP and patch.
+The negative-angle records above were unchanged on reconstruction.
+
+| Label and row | Launch | Original | v0.2 |
+| --- | ---: | ---: | ---: |
+| particle 10 | 75.857° | 62.689° | 75.877° |
+| corpuscle 11 | 75.854° | 62.689° | 75.875° |
+| c215 17 | 75.974° | 62.711° | 75.988° |
+
+Rows 10 and 11 measure parent rounds only. These three tests do not
+measure depression on these weapons or certify all weapon families.
+All 13 comparisons require final elevation error below 0.1°.
