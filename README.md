@@ -160,3 +160,31 @@ These measurements establish a geometric exclusion mechanism. They do
 not measure the probability of a miss or show that a real shot traversed
 the excluded region. Testing flinch script restart (PR 197) requires a
 separate sequence of impacts. No game memory was modified.
+
+## p0500 - Horizontal segment exclusion test
+
+    python p0500_test_horizontal_segments.py <private-capture-directory>
+
+Run p0400 first. This deterministic offline test checks the input digest
+against p0400. It samples every other capture (23, 25, ..., 35), six OKEs
+each, retaining repeated poses. No random draws. Local per-sample output
+is p0500_test_horizontal_segments/segments.json.
+
+Each synthetic horizontal segment spans the posed object along world Z
+with one extra unit at each end. X and Y are on a 0.1-unit grid centered
+on the stored outline midpoint. A local slab intersection requires a
+0.001-unit inward margin on every face. Each accepted segment has an
+interior midpoint check and counts once per OKE/sample. Compare the
+segment bounds with the measured outline, requiring separation above
+0.001 to count a rejection. Control uses the full projected extents.
+Removing an initial per-box projected range optimization reproduced
+the identical output.
+
+| OKE/sample pairs | Detailed intersections | Stored outline exclusions | Full projection exclusions |
+| ---: | ---: | ---: | ---: |
+| 42 | 97359 | 857 | 0 |
+
+All 42 pairs had exclusions. This is a geometric test of the broad
+phase described by PR 291 on measured Japanese poses. These synthetic
+lines are not in-game shots. No inference about gameplay frequency,
+terrain, damage, shooter immunity or flinch behavior follows.
