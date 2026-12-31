@@ -123,3 +123,40 @@ emulator and game revision. The loss in elevation is present at first
 observation of projectile birth. These runs leave the exact threshold,
 initialization instruction, negative angles, and hardware behavior
 open. The game RNG was not explicitly seeded.
+
+## p0400 - Do the posed boxes fit inside the stored outline?
+
+This is a retrospective analysis of the original p0300 Tungsten 76-degree
+trial on Japanese UMD 1.01, PPSSPP Gold 2.0.2. Reference implementation
+[PR 291](https://github.com/ComfyShorts/Carnage-Heart-EXA-Decomp/pull/291)
+was read at [67f87167](https://github.com/ComfyShorts/Carnage-Heart-EXA-Decomp/blob/67f87167ea19bb81797f62986831df7e1c0eb0a2/src/game/battle_sim.c#L6714).
+No native build was used.
+
+    python p0400_audit_pose_bounds.py <private-capture-directory>
+
+Requires the full t76-ram-23.bin through t76-ram-36.bin, each starting at
+0x08800000 for 0x1800000 bytes. Reduced p0300 captures lack these fields.
+The six object and transform pointers are specific to this allocation.
+For a new allocation relocate them and require the center checks to pass.
+The local p0400_audit_pose_bounds/bounds.json contains a SHA-256 over
+the ordered inputs and per-unit statistics. Keep captures private.
+
+For rotation R (columns are the local axes in world coordinates) and
+local half sizes h, the exact projected half extent on world axis i is
+sum_j abs(R_ij) h_j. The upstream outline uses h_i sum_j abs(R_ji).
+Both use the same transformed centers. Unequal dimensions and rotations
+can produce undercoverage on one axis and overcoverage on another.
+
+- 6 OKEs x 14 samples, including repeated poses from one trial.
+- 1,190 single-box bone center checks, maximum distance 0.00000392.
+- 504 stored outline coordinates, maximum absolute PR 291 prediction
+  error below 0.0000106 game units (analysis tolerance 0.0001).
+- All 84 snapshots had at least one box extending beyond the outline.
+  Maximum one-axis excess was 0.7404001 game units. Each had an interior
+  point at 99% of a center-to-corner vector beyond a face by over 0.0001.
+  A line through that point parallel to that face misses the outline.
+
+These measurements establish a geometric exclusion mechanism. They do
+not measure the probability of a miss or show that a real shot traversed
+the excluded region. Testing flinch script restart (PR 197) requires a
+separate sequence of impacts. No game memory was modified.
