@@ -3,6 +3,8 @@
 Clone into `<project>/code/`. Private recordings and game data remain local.
 [Earlier findings and input preparation](tools/History.md)
 
+[Depression trials](tools/Depression.md)
+
 ## Experimental JP runtime patch 0.2
 
 [Download ZIP](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/download/v0.2.0-experimental/EXA-JP-Elevation-0.2.zip) · [日本語の適用手順](tools/Elevation.md) · [Validation and limitations](tools/v02-notes.md)
