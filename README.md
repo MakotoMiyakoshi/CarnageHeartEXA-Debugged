@@ -254,3 +254,46 @@ The smaller 2 HP repeat impacts at 56, 81 and 116 on slot five left
 the marker below 2 and the flinch ended 3, 8 and 4 updates later.
 This does not establish a damage threshold or a universal reaction.
 No native replay, hardware run or forced RNG seed was used.
+
+## p0800 - Reversible elevation experiment
+
+ULJM05698 1.01, isolated Windows PPSSPP Gold 2.0.2. This experiment
+uses the Japanese game directly. No native port change. The local
+debugger temporarily set the horizontal speed floor factor from 0.5
+to zero in the projectile update path. A digest guard checked the
+surrounding code before intervention and after restoration. The test
+changes a shared in-flight rule. It is unsuitable as a general fix.
+
+Each pair used the same private pre-shot checkpoint, unmodified first,
+then the intervention. Matching first-update time, position and birth
+axis are required. The first displacement was measured independently
+of velocity. Five 30 Hz steps were checked against velocity and for
+endpoint continuity within 0.0001 units. A final untreated replay of
+x76 matched the original five sampled records after restoration.
+
+| Command and round | Birth axis | First step baseline | First step test | First changed update |
+| --- | ---: | ---: | ---: | ---: |
+| 76 deg Tungsten AP | 76.051 | 62.716 | 76.067 | 1 |
+| 60 deg Tungsten AP | 59.722 | 59.748 | 59.748 | 4 |
+| 76 deg Argon beam | 76.035 | 76.035 | 76.035 | none through 5 |
+
+The high AP first horizontal speed fell from 139.994 to 67.336.
+Vertical velocities matched throughout each pair. The observed loss
+of elevation is causally sensitive to the horizontal speed floor.
+A single universal cutoff angle has not been demonstrated. Even a
+normal launch can decelerate into the floor. At 60 degrees the
+fourth update already changed. Negative elevations, other weapons,
+long flights, replay compatibility and hardware remain untested.
+
+    python p0800_verify_elevation.py <private> x76 pa60 pb76
+
+The offline verifier accepts private JSON files with suffixes 0 and 1
+for baseline and intervention, plus reset76.json. Each has a boolean
+test and a rows array. Fields per sample are us (emulated microseconds),
+age (seconds), axis (birth direction), v (velocity), p and q (successive
+positions), vectors in game XYZ order. Local output is
+p0800_verify_elevation/summary.json. The verifier checks recorded
+results only. The transient intervention and captures stay private.
+Two initial setup attempts yielded no usable shot and one later
+stepping attempt timed out. Relocating the projectile pool resolved
+the capture mismatch. Those attempts are excluded from the table.
