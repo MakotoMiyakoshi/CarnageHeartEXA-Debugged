@@ -71,3 +71,42 @@ TRACE v1.7.2 adopted 2026-12-31T10:16:55.7817272-05:00.
 Baseline source snapshot 82067c8e575cda761cd045c66b620c98274f4800.
 Reference environment for this work is Windows 11 x64 and PPSSPP Gold
 2.0.2 x64. Existing studies are preserved as historical documentation.
+
+## Cross-weapon validation of v0.1
+
+Same isolated JP setup and released patch, Rusty Nail W1 directional
+fire. The prediction was that rounds sharing the drag path would improve
+above the gate, with pellets classified after spread and fragments
+requiring separate checks. Paired trials reloaded the same private
+pre-shot state. Each row pairs the same first-update time, owner zero,
+projectile type, pool slot and exact birth vector. Primary origins must
+match. All 16 fragment origins moved with their corrected parent.
+The shorter preliminary burst window is excluded to avoid double counting.
+
+| Command and ammunition | Observed | Selected and improved | Max selected error (degrees) |
+| --- | ---: | ---: | ---: |
+| 76° 185 mm cannon | 1 | 1 | 0.0141 |
+| 76° F8 | 8 | 8 | 0.0281 |
+| 76° F10 | 10 | 10 | 0.0317 |
+| 76° F12 | 12 | 12 | 0.0257 |
+| 76° モレキュール炸裂弾 parent | 4 | 4 | 0.0204 |
+| 76° fragments | 16 | 9 | 0.0385 |
+| 60° F8 | 8 | 4 | 0.0355 |
+
+Errors are absolute differences between launch elevation and the first
+measured displacement angle. Maxima are rounded up. All 48 selected
+projectiles improved. All 11 others retained their initial velocity
+vectors. The largest residual was an unselected F8 pellet at 58.09546°
+that traveled at 57.38976° in both runs. The angle-only gate can miss
+cases. This does not determine the cause of that residual. No universal
+threshold, population frequency or full-flight equivalence is claimed.
+The 59 observations include correlated pellets and fragments.
+
+For replication, use tools/Capture-WeaponWindow.ps1 with -Interval 24500,
+-OutputDirectory outside the project and -Trial equal to the label plus
+0 for original or 1 with -Test for patched. Use -Steps 34 for c185 and
+f8, 32 for f10, f12 and f8low, 104 for burst. Restore before each run.
+The first projectile pool must be in the 128 KiB window at 0x094e0000.
+Each birth must have age 1/30 s. The numerical validator takes the
+private directory as its sole argument and checks displacement against
+velocity/30 within 0.0001 game units. No game data is distributed.
