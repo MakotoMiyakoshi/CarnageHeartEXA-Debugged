@@ -5,7 +5,11 @@ Clone into `<project>/code/`. Private recordings and game data remain local.
 
 ## Experimental JP runtime patch 0.1
 
-Local test package EXA-JP-Elevation-0.1.zip (available from the author). Windows x64 PPSSPP Gold 2.0.2,
+[Download the experimental ZIP](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/download/v0.1.0-experimental/EXA-JP-Elevation-0.1.zip) · [日本語の適用手順](tools/Elevation.md)
+
+ZIP SHA-256 7843b3d2bc5148d63ce32d83fca1d565393598e6c082af7d801ac4383d0c5065
+
+ Windows x64 PPSSPP Gold 2.0.2,
 Japanese UMD ULJM05698 1.01, PowerShell 7.2+. Use an isolated offline
 session with the local WebSocket debugger enabled. At a pre-battle menu
 from the extracted folder run `./Invoke-ExaElevation.ps1 -Port 43892` to check the build.
