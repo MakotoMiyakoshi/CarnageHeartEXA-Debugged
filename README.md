@@ -132,3 +132,34 @@ The first projectile pool must be in the 128 KiB window at 0x094e0000.
 Each birth must have age 1/30 s. The numerical validator takes the
 private directory as its sole argument and checks displacement against
 velocity/30 within 0.0001 game units. No game data is distributed.
+
+## 300-second endurance pair
+
+Six Rusty Nails, 550 F8 shells each, W1 directional fire at +60°.
+Both runs reached a draw with all six surviving at 100% team durability.
+Both used the same private checkpoint at the start of a 300-second test.
+The debugger sampled the full pool about once per second during continuous
+execution, with no cursor edits. Japanese UMD 1.01 and PPSSPP Gold 2.0.2.
+
+| Metric | v0.2 | Original |
+| --- | ---: | ---: |
+| Samples with live rounds | 305 | 304 |
+| Highest sampled occupancy | 275 | 272 |
+| Slots observed | 1280 | 1280 |
+| Observed cursor wraps | 18 | 18 |
+| Same-shot marker checks | 50452 | 50198 |
+
+No observed freeze, occupancy discrepancy, invalid marker, marker change
+within a tracked flight or nonfinite position, axis or velocity. The
+patched run included 4202 observations of a marked slot later seen with
+a different unmarked round. Counts are sampled, not exhaustive. Equal
+outcomes do not establish equal trajectories or long-term stability
+outside this fixture. Draw screens were verified locally.
+
+Restore before each arm. Use tools/Capture-Endurance.ps1 with -Duration
+305, -Trial allp with -Test and allc without it. This capture assumes
+the same pool location. Run the endurance validator on their parent
+directory. The pool was released on the results transition. The script
+verified the original update block after restoration. Earlier setup
+attempts excluded a debugger screenshot error, an allocation mismatch
+and two early victories with different rosters. No partial run counted.
