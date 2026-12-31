@@ -188,3 +188,39 @@ All 42 pairs had exclusions. This is a geometric test of the broad
 phase described by PR 291 on measured Japanese poses. These synthetic
 lines are not in-game shots. No inference about gameplay frequency,
 terrain, damage, shooter immunity or flinch behavior follows.
+
+## p0600 - Live battle segment matching
+
+Windows PPSSPP Gold 2.0.2, ULJM05698 1.01, isolated p0300 Tungsten
+60-degree ready state. Upstream comparison remains 67f87167. The battle
+uses unmodified game AI. RNG state was not locked. For a fresh trial use
+the p0300 setup with the debugger paused at the same menu or running there.
+
+    & .\tools\Capture-Battle.ps1 -OutputDirectory <private> -Trial c -RamFirst 12 -CaptureSteps 400 -Buttons up,circle,left,circle,select,select,select,select,select,select,select
+    python p0600_trace_battle.py <private> c:388
+
+Each tag needs a fresh name. Captures are private, allocation-specific
+and ordered as RANGES. If stepping overruns, the tool pauses again.
+Analysis accepts only adjacent samples 33000-34000 emulated us apart,
+a continuing owner and slot, matching endpoints within 0.0001 and
+nonzero travel. It observes the first 400 slots only. First-step hits,
+inactive records and discontinuities are outside this test.
+
+The initial trial a interrupted on a stepping timeout. Its data were
+excluded. Trial b resumed the same ongoing fight after an unobserved
+interval with no buttons, RamFirst 0 and CaptureSteps 460. Reprocess
+using b:460. The published helper adds a filename guard. Output JSON
+includes a digest over timestamp lines and uncompressed private samples.
+
+Trial b recorded 460 samples, 454 usable intervals and five gaps.
+Of 4313 tracked segments, 18 carried type 1 unit impacts. All 18
+matched the current posed box index, entry fraction within 0.0001 and
+world impact point within 0.001. Motion and damage are separately
+recorded. Zero observed broad-phase misses met the continuation test.
+
+For a candidate require no impact record, another living OKE with stable
+HP, detailed intersection duration over 0.0001 of the step and a stored
+outline separated from the segment bounds by over 0.001. The local
+confirmed list additionally requires another continuous sample of the
+projectile and stable HP. These are observational candidates only.
+A match does not isolate all possible game rules or prove causality.
