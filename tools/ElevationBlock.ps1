@@ -26,25 +26,19 @@ function New-ExaBlock([byte[]]$Original){
  function Set-ExaWord([int]$Offset,[int]$Value){
   [BitConverter]::GetBytes($Value).CopyTo($block,($Offset-0x3574))
  }
- # Load 0.75. Non-drag path now enters at the existing time-step reload.
- Set-ExaWord 0x357c 0x3c043f40
+ # Age before integration, velocity W (unused by triple-vector math).
+ Set-ExaWord 0x357c 0x8e2701a4
  Set-ExaWord 0x3580 0x45010026
- Set-ExaWord 0x3584 0x44847800
- # Read launch Y from the first matrix. Pass the temporary directly.
- Set-ExaWord 0x35ac 0xc6300054
+ Set-ExaWord 0x3584 0x8e2900bc
+ Set-ExaWord 0x35ac 0x340a0001
  Set-ExaWord 0x35b8 0x27a40020
  Set-ExaWord 0x35c8 0x27a60020
- # Skip only the speed floor when launch Y squared exceeds 3/4.
- Set-ExaWord 0x35cc 0x46108402
- Set-ExaWord 0x35d0 0x4610783c
- Set-ExaWord 0x35d4 0x45010010
- # Relocate local arithmetic intact. Checked leaf helpers preserve a0/a1
- # and the normalization helper preserves f12 in this particular build.
- [Array]::Copy($Original,0x35cc-0x3574,$block,0x35d8-0x3574,40)
- Set-ExaWord 0x3600 0x45010005
- foreach($move in @(@(0x35fc,0x3604),@(0x3600,0x3608))){
-  [Array]::Copy($Original,($move[0]-0x3574),$block,($move[1]-0x3574),4)
- }
+ # Select marker at age zero. Original speed comparison still runs.
+ # Persist only in the below-floor path, using a likely delay slot.
+ Set-ExaWord 0x35f4 0x0147480a
+ Set-ExaWord 0x3600 0x55200005
+ Set-ExaWord 0x3604 0xae2900bc
+ [Array]::Copy($Original,0x3600-0x3574,$block,0x3608-0x3574,4)
  return ,$block
 }
 function Set-ExaBlock([byte[]]$From,[byte[]]$To){
@@ -55,4 +49,5 @@ function Set-ExaBlock([byte[]]$From,[byte[]]$To){
  $null=Invoke-Debugger @{event='memory.write';address=0x08813574;base64=[Convert]::ToBase64String($To)}
  if((Get-ExaDigest (Read-ExaBytes 0x08813574 176)) -ne (Get-ExaDigest $To)){throw 'Verification failed. Exit without saving.'}
 }
+
 
