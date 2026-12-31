@@ -56,3 +56,70 @@ weapon-specific rendering, projectile spread, and the reported angular
 defect. No below-threshold reference shot or PSP hardware result has been
 measured. The v2.0.2 capture sessions did not set a game RNG seed or
 independently verify the CPU backend.
+
+## 3D confirmation on Japanese UMD v1.01
+
+The first projectile record already diverges from the pre-shot mount at
+76 degrees for Tungsten AP. It follows the mount at 60 degrees.
+Argon beam follows the mount in both cases. The experiment was performed
+in Windows x64 PPSSPP Gold v2.0.2 using a Rusty Nail, weapon 1, azimuth zero,
+and a one-round Directional Fire command.
+
+| Weapon | Command | Pre-shot mount | Birth transform axis | Initial velocity elevation | Velocity minus pre-shot mount |
+|---|---:|---:|---:|---:|---:|
+| Tungsten AP | 60° | 60.000° | 59.612° | 59.638° | -0.362° |
+| Argon beam | 60° | 60.000° | 59.891° | 59.891° | -0.109° |
+| Tungsten AP | 76° | 76.000° | 75.888° | 62.699° | -13.301° |
+| Argon beam | 76° | 76.000° | 76.079° | 76.079° | +0.079° |
+| Tungsten AP, fresh process repeat | 76° | 76.000° | 75.921° | 62.703° | -13.297° |
+
+XYZ velocity at first observation, in game coordinate units per second
+with positive Y up:
+
+| Weapon and command | X | Y | Z |
+|---|---:|---:|---:|
+| Tungsten AP, 60° | -0.046342 | 241.207550 | -141.300125 |
+| Argon beam, 60° | +0.067906 | 415.236572 | -240.786835 |
+| Tungsten AP, 76° | -0.699135 | 271.222626 | -139.991959 |
+| Argon beam, 76° | +0.697861 | 465.901123 | -115.478653 |
+| Tungsten AP, 76° repeat | 0.733235 | 271.262329 | -139.991745 |
+
+### Capture and validation
+
+Use a fresh local PPSSPP process and an isolated memstick. Configure the
+Rusty Nail in the first friendly slot of the same operation test and put
+the single Directional Fire chip immediately below START, before RETURN.
+Configure 100 rounds in slot 1, then select the desired weapon and angle
+in the editor. Save a private state at the operation-test menu with the
+cursor on the first entry. The game data and private state remain local.
+The memory layout was identified for this setup and is not guaranteed
+across game revisions or different allocations.
+
+From the menu, the capture helper can issue the inputs below. Use a
+directory outside the version-controlled tree for the memory captures.
+
+    & .\tools\Capture-LaunchMemory.ps1 -OutputDirectory <private-path> -Trial t60 -Buttons up,circle,left,circle,select,select,select,select,select,select,select
+
+Run the other cases with trial identifiers b60, t76, b76r, and t76r.
+The original t76 capture read full PSP user RAM during discovery. The
+analysis accepts either that local format or the two smaller windows
+from the capture helper. Timing is in emulated microseconds. The default
+window brackets the first shot in the tested checkpoints, and the
+analysis rejects captures that do not bracket it.
+
+    python .\p0300_measure_launch_vectors.py <private-path>
+
+The mount axis was identified in the model transform immediately before
+birth. On the first live projectile sample, it closely agrees with the
+record's preserved launch transform; the second transform agrees with
+the velocity. The next 30 Hz position update matches the velocity
+integration within 0.000004 game units across these five captures.
+An identical JSON result was reconstructed from the same captures.
+The high-angle tungsten discrepancy was reproduced after a fresh
+emulator launch with the same saved test setup.
+
+This confirms the reported steep-angle discrepancy in the tested
+emulator and game revision. The loss in elevation is present at first
+observation of projectile birth. These runs leave the exact threshold,
+initialization instruction, negative angles, and hardware behavior
+open. The game RNG was not explicitly seeded.
