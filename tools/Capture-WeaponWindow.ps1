@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][ValidatePattern("^[a-zA-Z0-9]+$")][string]$Trial,[Parameter(Mandatory)][string]$OutputDirectory,[ValidateRange(1,120)][int]$Steps=15,[ValidateSet(24500,33000)][int]$Interval=24500,[int]$Port=43892,[switch]$Test)
+param([Parameter(Mandatory)][ValidatePattern("^[a-zA-Z0-9]+$")][string]$Trial,[Parameter(Mandatory)][string]$OutputDirectory,[ValidateRange(1,240)][int]$Steps=15,[ValidateSet(24500,33000)][int]$Interval=24500,[int]$Port=43892,[switch]$Test,[switch]$Recycle,[switch]$SeedStale)
 $ErrorActionPreference='Stop'
 $out=$OutputDirectory
 $null=New-Item -ItemType Directory -Force -Path $out
@@ -53,7 +53,29 @@ try {
  $log=@()
  try {
   if($Test){Set-ExaBlock $original $new}
+  if($SeedStale){
+   if(!$Test -or $Recycle){throw 'Stale test requires patched normal allocation'}
+   # Dedicated empty pool fixture. Plant a previous-generation marker in
+   # an inactive record. Abort before any write on other allocations.
+   $pool=Read-Range 0x094ecee0 32
+   if([BitConverter]::ToUInt32($pool,0) -ne 0 -or
+      [BitConverter]::ToUInt32($pool,4) -ne 1280 -or
+      [BitConverter]::ToUInt32($pool,8) -ne 0 -or
+      [BitConverter]::ToUInt32($pool,12) -ne 0x094ecef0 -or
+      [BitConverter]::ToUInt32($pool,24) -ne 0){throw 'Expected empty pool'}
+   $null=Invoke-Debugger @{event='memory.write_u32';address=0x094ecfac;value=1}
+   if([BitConverter]::ToUInt32((Read-Range 0x094ecfac 4),0) -ne 1){throw 'Seed failed'}
+  }
   for($i=0;$i -lt 240;$i++){
+   if($Recycle){
+    # Offline stress fixture only. Start each allocation search at slot 0.
+    # Never alter a node, the free count or capacity.
+    $pool=Read-Range 0x094ecee0 16
+    if([BitConverter]::ToUInt32($pool,4) -ne 1280 -or
+       [BitConverter]::ToUInt32($pool,12) -ne 0x094ecef0 -or
+       [BitConverter]::ToUInt32($pool,8) -ge 1280){throw 'Different pool'}
+    $null=Invoke-Debugger @{event='memory.write_u32';address=0x094ecee8;value=0}
+   }
    $before=Invoke-Debugger @{event='cpu.status'}
    $null=Invoke-Debugger @{event='cpu.runUntilTime';relativeUs=$Interval}
    $until=[datetime]::UtcNow.AddMilliseconds(600)
@@ -71,7 +93,6 @@ try {
   }
  }
  if(!$log.Count){throw "No shot"}
- [pscustomobject]@{test=$Test.IsPresent;rows=$log}|ConvertTo-Json -Depth 8|Set-Content "$out\$Trial.json"
+ [pscustomobject]@{test=$Test.IsPresent;recycle=$Recycle.IsPresent;stale=$SeedStale.IsPresent;rows=$log}|ConvertTo-Json -Depth 8|Set-Content "$out\$Trial.json"
  Write-Output "Captured $Trial"
 } finally {$socket.Dispose();$deadline.Dispose()}
-

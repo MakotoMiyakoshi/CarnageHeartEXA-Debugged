@@ -3,9 +3,29 @@
 Clone into `<project>/code/`. Private recordings and game data remain local.
 [Earlier findings and input preparation](tools/History.md)
 
+## Experimental JP runtime patch 0.2
+
+[Download ZIP](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/download/v0.2.0-experimental/EXA-JP-Elevation-0.2.zip) · [日本語の適用手順](tools/Elevation.md) · [Validation and limitations](tools/v02-notes.md)
+
+ZIP SHA-256 `6ccf143250298e228ed1b00572e34c09df0bce72b86262c61fc3b785cfad17b2`
+
+For Japanese UMD ULJM05698 1.01 on Windows PPSSPP Gold 2.0.2 x64.
+Use PowerShell 7.2+ in an isolated offline session. From the extracted
+folder, check the build with `./Invoke-ExaElevation.ps1 -Port 43892`
+at the pre-battle menu, then repeat with `-Apply`. Fully exit to reset.
+Never save a patched state or use multiplayer.
+
+The launch update now determines whether the original speed floor
+would activate. The normal control retained the original deceleration
+and matched over 63 updates. A separate spawn guard clears the marker
+before the next projectile inherits the slot. See the validation
+report for paired controls, stress fixtures and input requirements.
+
+Historical 0.1 results follow. Use the 0.1 tag to reproduce those tests.
+
 ## Experimental JP runtime patch 0.1
 
-[Download the experimental ZIP](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/download/v0.1.0-experimental/EXA-JP-Elevation-0.1.zip) · [日本語の適用手順](tools/Elevation.md)
+[Download the experimental ZIP](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/download/v0.1.0-experimental/EXA-JP-Elevation-0.1.zip) · [v0.1 instructions](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/blob/v0.1.0-experimental/tools/Elevation.md)
 
 ZIP SHA-256 7843b3d2bc5148d63ce32d83fca1d565393598e6c082af7d801ac4383d0c5065
 

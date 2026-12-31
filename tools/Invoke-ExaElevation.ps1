@@ -38,6 +38,7 @@ try {
  Assert-ExaBuild
  $original=Read-ExaBytes 0x08813574 176
  $block=New-ExaBlock $original
+ if((Get-ExaDigest (Read-ExaBytes 0x08812474 268)) -ne 'd5b80325dc2ebb5c511efc32e0b369b6679badbff4214e15bc3004af406a13d7'){throw 'Unexpected allocation path'}
  if($Apply){
   $wasRunning=$resume
   $resume=$false
@@ -52,4 +53,3 @@ try {
   if($resume){$null=Invoke-Debugger @{event='cpu.resume'}}
  } finally {$socket.Dispose();$deadline.Dispose()}
 }
-

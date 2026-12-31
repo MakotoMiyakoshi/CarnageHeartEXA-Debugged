@@ -43,11 +43,38 @@ function New-ExaBlock([byte[]]$Original){
 }
 function Set-ExaBlock([byte[]]$From,[byte[]]$To){
  Assert-ExaBuild
- if((Get-ExaDigest (Read-ExaBytes 0x08813574 176)) -ne (Get-ExaDigest $From)){throw 'Unexpected live code'}
  $pc=(Invoke-Debugger @{event='cpu.status'}).pc
- if($pc -ge 0x08813574 -and $pc -lt 0x08813624){throw 'CPU inside patch site'}
- $null=Invoke-Debugger @{event='memory.write';address=0x08813574;base64=[Convert]::ToBase64String($To)}
- if((Get-ExaDigest (Read-ExaBytes 0x08813574 176)) -ne (Get-ExaDigest $To)){throw 'Verification failed. Exit without saving.'}
+ if(($pc -ge 0x08813574 -and $pc -lt 0x08813624) -or
+    ($pc -ge 0x08812474 -and $pc -lt 0x08812580)){throw 'CPU inside patch site'}
+ $digest='d807b6d03cc207a14523d561bc7ff7b774e0e9d5969584d7817a1f16ebeb49af'
+ $applying=(Get-ExaDigest $From) -eq $digest
+ $baseline=if($applying){$From}else{$To}
+ $replacement=if($applying){$To}else{$From}
+ if((Get-ExaDigest (New-ExaBlock $baseline)) -ne (Get-ExaDigest $replacement)){throw 'Bad patch pair'}
+ if((Get-ExaDigest (Read-ExaBytes 0x08813574 176)) -ne (Get-ExaDigest $From)){throw 'Unexpected live code'}
+ # Clear the private marker in the spawn template just before allocation.
+ # This delay slot runs for every successful allocation in the guarded loop.
+ $spawn=Read-ExaBytes 0x08812474 268
+ $clear=[BitConverter]::GetBytes([int]0xafa000ac)
+ if(!$applying){
+  if([BitConverter]::ToInt32($spawn,32) -ne [int]0xafa000ac){throw 'Unexpected spawn patch'}
+  [Array]::Clear($spawn,32,4)
+ }
+ if((Get-ExaDigest $spawn) -ne 'd5b80325dc2ebb5c511efc32e0b369b6679badbff4214e15bc3004af406a13d7'){throw 'Unexpected allocation path'}
+ $old=[byte[]]::new(4)
+ if(!$applying){$old,$clear=$clear,$old}
+ function Write-ExaVerified([int]$Address,[byte[]]$Bytes){
+  $null=Invoke-Debugger @{event='memory.write';address=$Address;base64=[Convert]::ToBase64String($Bytes)}
+  if((Get-ExaDigest (Read-ExaBytes $Address $Bytes.Length)) -ne (Get-ExaDigest $Bytes)){throw 'Readback mismatch'}
+ }
+ try {
+  Write-ExaVerified 0x08812494 $clear
+  Write-ExaVerified 0x08813574 $To
+ } catch {
+  try {
+   Write-ExaVerified 0x08813574 $From
+   Write-ExaVerified 0x08812494 $old
+  } catch {throw 'Rollback incomplete. Exit PPSSPP without saving.'}
+  throw 'Patch write failed and was reverted'
+ }
 }
-
-
