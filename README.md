@@ -224,3 +224,33 @@ outline separated from the segment bounds by over 0.001. The local
 confirmed list additionally requires another continuous sample of the
 projectile and stable HP. These are observational candidates only.
 A match does not isolate all possible game rules or prove causality.
+
+## p0700 - Does the same flinch restart on a second impact?
+
+    python p0700_measure_reactions.py <private> b c
+
+Requires matching p0600 outputs and captures. The script verifies the
+capture digest, deduplicates target/update pairs and measures consecutive
+script duration from the impact until a transition. Missing or incomplete
+windows yield null. The marker at unit +0xb684 is an empirical correlate
+of script entry. It alone cannot establish a restart. The height channel
+is bone zero center Y. Comparison is with [PR 197](https://github.com/ComfyShorts/Carnage-Heart-EXA-Decomp/pull/197).
+
+Trial c used the p0600 command above. Of 388 samples, 382 intervals were
+usable and five were gaps. All 22 recorded unit impacts among 4139
+eligible segments matched. No continued pass-through met the screen.
+Trials b and c together had 28 entries into scripts 0x57-0x5a, four
+same-flinch impacts and eight other impact observations.
+
+In c, slot zero had isolated 70 HP losses at indices 139 and 231.
+Both started script 0x57 for 12 updates. At 303 another 70 HP loss
+started 0x57. At 310 the unit lost another 70 HP with 0x57 still
+active. The entry marker returned from 0 to 2 and the height rose
+back to its initial level over three updates. The same descending
+height sequence repeated seven updates later. Script 0 resumed at
+322. Continuous duration was 19 updates, exactly 7 + 12. This supports
+same-script restart in the Japanese game for this observed pair.
+The smaller 2 HP repeat impacts at 56, 81 and 116 on slot five left
+the marker below 2 and the flinch ended 3, 8 and 4 updates later.
+This does not establish a damage threshold or a universal reaction.
+No native replay, hardware run or forced RNG seed was used.
