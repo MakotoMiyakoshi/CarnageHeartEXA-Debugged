@@ -1,14 +1,16 @@
 # Carnage Heart EXA • Japanese edition patches
 
-**[Download v0.3 experimental](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/download/v0.3.0-experimental/EXA-JP-Combined-0.3.zip)** · [Installation and tests](tools/Combined.md) · [Release history](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases)
+**[Download v0.4](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/download/v0.4.0/EXA-JP-Combined-0.4.zip)** · [日本語 / English installation](tools/Install04.md) · [Validation](tools/Validation04.md) · [Earlier releases](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases)
 
-For Japanese UMD ULJM05698 1.01, Windows x64 PPSSPP Gold 2.0.2 and PowerShell 7.2+. Use the ZIP with Invoke-ExaCombined.ps1 in an isolated offline session. Both elevation and posed collision bounds are corrected together. Melee outcomes can reverse and mine damage can change. Avoid multiplayer and saved states.
+Japanese UMD ULJM05698 1.01. Windows x64 PPSSPP Gold 2.0.2 and PowerShell 7.2+. Use Invoke-ExaRotation.ps1 with -Bundle for elevation, hit detection and Auto Rotate together. Offline only. Corrected motion and collisions can change later targeting and battle outcomes.
+
+ZIP SHA-256 9CE67C1A833264D5513CBE4805BDBF6B8EA7B5B949BE42BD49D6B7ED064E1EEA
 
 ## Evidence and open questions
 
 - [Elevation and weapon coverage](tools/v02-notes.md) · [Depression and Chayka](tools/Depression.md)
 - [Controlled projectile miss](tools/HitBoundary.md) · [Collision bounds](tools/Aabb.md)
-- [Auto Rotate](tools/Rotation.md) was reproduced. No rotation change ships in v0.3.
+- [Auto Rotate](tools/Rotation.md) is corrected in v0.4. [Mechanism and controls](tools/RotationFix.md).
 - [Earlier findings and input preparation](tools/History.md) · [Body glossary](https://w.atwiki.jp/chex/pages/299.html) · [Weapon names](https://w.atwiki.jp/chex/pages/307.html)
 
 Clone into `<project>/code/`. Game files, saves and raw captures stay private.
