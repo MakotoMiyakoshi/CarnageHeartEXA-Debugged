@@ -1,7 +1,7 @@
 param([Parameter(Mandatory)][string]$OutputDirectory,
  [Parameter(Mandatory)][ValidatePattern('^[a-z0-9]+$')][string]$Trial,
  [ValidateRange(1,65535)][int]$Port=43892,
- [ValidateRange(5,700)][int]$Duration=126,[switch]$Test)
+ [ValidateRange(5,700)][int]$Duration=126,[switch]$Test,[string]$BundleDir)
 $ErrorActionPreference='Stop'
 $out=Join-Path $OutputDirectory $Trial
 $null=New-Item -ItemType Directory -Path $out
@@ -63,7 +63,17 @@ try {
  if(!(Get-Pool)){throw "No pool at start"}
  $installed=$false
  try {
-  if($Test){Set-ExaBlock $original $new;$installed=$true}
+  function Assert-Bundle {
+   if((Get-Digest) -ne (Get-ExaDigest $new) -or
+      [BitConverter]::ToInt32((Read-Range 0x08812494 4),0) -ne [int]0xafa000ac -or
+      (Get-ExaDigest (Read-Range 0x0883f8cc 88)) -ne 'ee8c6ee92356b2781314619b504719e62192a77561da935710e3b4c0ffbcd183' -or
+      (Get-ExaDigest (Read-Range 0x088503fc 1496)) -ne 'E640E52525AC722CDF78B459A3191952A0A4A9E7A40E6175FB79C995F7532E51'){throw 'Bundle mismatch'}
+  }
+  if($BundleDir){
+   if(!$Test){throw 'Specify Test for bundle'}
+   & "$BundleDir/Invoke-ExaRotation.ps1" -Port $Port -Bundle -Apply
+   Assert-Bundle
+  }elseif($Test){Set-ExaBlock $original $new;$installed=$true}
   $begin=(Invoke-Debugger @{event='cpu.status'}).us
   $null=Invoke-Debugger @{event='cpu.resume'}
   do {
@@ -86,8 +96,8 @@ try {
   if($installed){Set-ExaBlock $new $original}
  }
  Assert-ExaBuild
- if((Get-Digest) -ne $expected){throw 'restore failed'}
+ if($BundleDir){Assert-Bundle}elseif((Get-Digest) -ne $expected){throw 'restore failed'}
  $game=(Invoke-Debugger @{event='game.status'}).game
- [pscustomobject]@{id=$game.id;revision=$game.version;begin=$begin;ended=$status.us;released=(!$bytes);test=$Test.IsPresent;seconds=$Duration;records=$records}|ConvertTo-Json -Depth 5|Set-Content "$out/summary.json"
+ [pscustomobject]@{id=$game.id;revision=$game.version;begin=$begin;ended=$status.us;released=(!$bytes);test=$Test.IsPresent;bundle=[bool]$BundleDir;seconds=$Duration;records=$records}|ConvertTo-Json -Depth 5|Set-Content "$out/summary.json"
  Write-Output "$Trial $($records.Count) samples"
 } finally {$socket.Dispose();$deadline.Dispose()}
