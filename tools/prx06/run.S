@@ -1,0 +1,38 @@
+.set noreorder
+.text
+.global replay
+.ent replay
+replay:
+    addiu $sp,$sp,-1024
+    sw $ra,1020($sp)
+    sw $s0,1016($sp)
+    sw $s1,1012($sp)
+    sw $s2,1008($sp)
+    sw $s3,1004($sp)
+    sw $s6,1000($sp)
+    sw $fp,996($sp)
+    swc1 $f20,992($sp)
+    swc1 $f22,988($sp)
+    swc1 $f24,984($sp)
+    move $t9,$a0
+    move $s1,$a1
+    addiu $s2,$a1,48
+    addiu $s3,$a1,176
+    addiu $s6,$a1,96
+    move $fp,$a2
+    sw $a3,800($sp)
+    jalr $s0,$t9
+    mtc1 $zero,$f24
+    lwc1 $f24,984($sp)
+    lwc1 $f22,988($sp)
+    lwc1 $f20,992($sp)
+    lw $fp,996($sp)
+    lw $s6,1000($sp)
+    lw $s3,1004($sp)
+    lw $s2,1008($sp)
+    lw $s1,1012($sp)
+    lw $s0,1016($sp)
+    lw $ra,1020($sp)
+    jr $ra
+    addiu $sp,$sp,1024
+.end replay
