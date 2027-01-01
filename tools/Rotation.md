@@ -9,3 +9,20 @@ With lock 4 and attack 3, bone zero's forward X at 80 ms was negative and identi
 ## Other candidates from the techniques page
 
 Investigate recoverable energy depletion ending battles before generation restarts, and early airborne crashes in high gravity. Test special-action first-round timing against reload state. Treat jump quantization, movement turn rates, cancellation, primary fire rotation, knockdown chains, option shutdown, mine altitude and lock tactics as gameplay behavior pending evidence of a defect. Do not change them based on the guide alone.
+
+## Natural Select and Fire reproduction
+
+Confirmed on ULJM05698 1.01 in Windows PPSSPP Gold 2.0.2, unpatched. The earlier limitation about natural Select and Fire is superseded. No rotation patch is included in v0.3.
+
+Six Rusty Nails, 180 m field, 300 s operation test. Loop through nearest enemy ground lock, Auto Rotate straight ahead, Select and Fire W1 F8 (two shots, 200 m, center +98 degrees, width 180 degrees), then forward movement. The selection excludes the enemy directly ahead. Compare Auto Rotate at zero width (zero, repeat), disabled (off), and the initial wide setting (move, measured internal half angle pi). The latter used a 200 m range versus 185 m for the narrow setup. All six run the same program within each trial.
+
+Use separate clean pre-battle states for different programs. Restore the zero state for repeat. Capture-HitTrial.ps1 with -Discover -RamFirst 0 -CaptureSteps 32 -StepUs 100000, 20 samples for repeat. No Rotation or OffsetX argument. Analyze the private directory with python -B p2200_rotation_natural.py PRIVATE_DIR. Windows Python 3.9.1. Input hashes cover the analyzed prefix. Compare the first five samples from slot 1 acquiring the conflicting indices. Use bone zero forward yaw and target bone centers projected onto XZ. This is a pose measure, with possible animation offsets.
+
+| Arm | Yaw 400 ms after first observed conflict |
+|---|---:|
+| Auto Rotate, narrow | +14.133 deg |
+| Same checkpoint replay | +14.133 deg |
+| Auto Rotate off | 0.000 deg |
+| Wide control | 0.000 deg |
+
+Lock 3 persisted while attack 4 was selected. Final bearings in the narrow trial were -0.61 and +14.21 degrees respectively. The automatic turning flag was set at onset. HP remained 980. All five measured records repeated exactly. Controls were event-aligned, not identical RNG or absolute-time runs. This is a single formation and a deterministic replay. Post-attack persistence, recovery, mirrored cases, melee with a competing lock and the exact steering call site remain open. Do not globally replace the common attack target getter.
