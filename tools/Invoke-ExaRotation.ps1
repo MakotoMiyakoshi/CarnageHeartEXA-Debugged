@@ -1,6 +1,6 @@
 #Requires -Version 7.2
 [CmdletBinding()]
-param([ValidateRange(1,65535)][int]$Port=43892,[switch]$Apply,[ValidateSet('Cone','Heading','Both')][string]$Variant='Both')
+param([ValidateRange(1,65535)][int]$Port=43892,[switch]$Apply,[switch]$Bundle,[ValidateSet('Cone','Heading','Both')][string]$Variant='Both')
 $ErrorActionPreference='Stop'
 # PowerShell 7. The caller supplies a paused, isolated PPSSPP debugger.
 function Read-ExaBytes([int]$Address,[int]$Length){
@@ -102,8 +102,8 @@ try {
    0x24a50004
    0x14c7fffc
    0xacc8fffc
+   0x26050030
    (Get-Word 0x5d4)
-   0
    0
    0
    0
@@ -114,20 +114,27 @@ try {
   Set-Words 0x654 @(0x02e02825,(Get-Word 0x658),0)
  }
  $expected=@{
-  Both='D6AC3BD5D0F1EA5909EEC674A6AA48665212E68F3D83541833957344B306C721'
-  Heading='D846A88B80E7FFC80BAE248EF67127D2684AEE8BBA57638B5AF235E4AEF150D1'
+  Both='E640E52525AC722CDF78B459A3191952A0A4A9E7A40E6175FB79C995F7532E51'
+  Heading='1FA96FB39F12AAC091E6B85873821AA4312D6B734C624F0C65BEBD10D7BEF8F6'
   Cone='F9679A2266D73D0DD725EB17FE5C02A13DF40A691123179EE452EF95F7708290'
  }
  if((Get-ExaDigest $buf) -ne $expected[$Variant]){throw 'Generated block mismatch'}
  $cpu=Invoke-Debugger @{event='cpu.status'}
  if(!$cpu.stepping -or !$cpu.pc -or ($cpu.pc -ge $start -and $cpu.pc -lt ($start+1496))){throw 'Unsafe CPU state'}
+ if($Bundle){
+  if($Variant -ne 'Both'){throw 'Partial variants are for diagnosis only'}
+  & "$PSScriptRoot/Invoke-ExaCombined.ps1" -Port $Port
+ }
  if(!$Apply){'Compatible. No change.';return}
  function Write-Range([byte[]]$image){
   $bytes=[byte[]]$image[184..611]
   $null=Invoke-Debugger @{event='memory.write';address=0x088504b4;base64=[Convert]::ToBase64String($bytes)}
   if((Get-ExaDigest (Read-ExaBytes $start 1496)) -ne (Get-ExaDigest $image)){throw 'Readback failed'}
  }
- try {Write-Range $buf} catch {
+ try {
+  Write-Range $buf
+  if($Bundle){& "$PSScriptRoot/Invoke-ExaCombined.ps1" -Port $Port -Apply}
+ } catch {
   try {Write-Range $src} catch {throw 'Rollback failed. Exit without saving.'}
   throw
  }
