@@ -4,7 +4,7 @@ param(
     [string[]]$Buttons = @(),
     [ValidateRange(1,65535)][int]$Port = 43892,
     [ValidateRange(1,1000)][int]$CaptureSteps = 44,
-    [ValidateRange(0,999)][int]$RamFirst = 15, [ValidateRange(0,2)][double]$OffsetX=0, [ValidateSet(33000,33367)][int]$Interval=33000, [long[]]$SampleUs=@(), [switch]$Discover, [ValidateRange(1000,5000000)][int]$StepUs, [int]$ExtraBase, [int]$ExtraSize
+    [ValidateRange(0,999)][int]$RamFirst = 15, [ValidateRange(0,2)][double]$OffsetX=0, [ValidateSet(33000,33367)][int]$Interval=33000, [long[]]$SampleUs=@(), [switch]$Discover, [ValidateRange(1000,5000000)][int]$StepUs, [int]$ExtraBase, [int]$ExtraSize, [ValidateSet("lock","override","direct","reset")][string]$Rotation, [ValidateSet(10000,100000)][int]$TickUs=100000
 )
 $ErrorActionPreference='Stop'
 if ($RamFirst -ge $CaptureSteps) { throw 'Capture must contain at least one memory sample' }
@@ -74,6 +74,29 @@ try {
  }
  $shifted=$false
  for($i=0;$i -lt $CaptureSteps;$i++){
+  if($Rotation -and $i -ge 4){
+   $StepUs=$TickUs
+   if($i -eq 4 -or ($i -eq 7 -and $Rotation -eq 'reset')){
+    $a=0x096d1b60
+    $g=(Invoke-Debugger @{event='game.status'}).game
+    $cpu=Invoke-Debugger @{event='cpu.status'}
+    if(!$Discover -or $layout.units.Count -ne 6 -or $layout.units[0][0] -ne $a -or
+       !$cpu.stepping -or $g.id -ne 'ULJM05698' -or $g.version -ne '1.01' -or
+       ($i -eq 4 -and $cpu.us -ne 188102012)){throw 'Fixture mismatch'}
+    function Set-TrialField([int]$off,[int]$value){
+     $null=Invoke-Debugger @{event='memory.write';address=($a+$off);base64=[Convert]::ToBase64String([BitConverter]::GetBytes($value))}
+    }
+    if($i -eq 4){
+     foreach($off in 0x9f74,0x9f78,0xb118,0xb120,0xb124){
+      $r=Invoke-Debugger @{event='memory.read';address=($a+$off);size=4}
+      if([BitConverter]::ToInt32([Convert]::FromBase64String($r.base64),0) -ne (-[int]($off -lt 0xb118))){throw 'State mismatch'}
+     }
+     Set-TrialField 0x9f74 (4-[int]($Rotation -eq 'direct'))
+     if($Rotation -in 'override','reset'){Set-TrialField 0x9f78 3}
+     Set-TrialField 0xb118 1
+    }else{Set-TrialField 0x9f78 -1}
+   }
+  }
   if($OffsetX -ne 0 -and !$shifted){
    $node=0x094ed040+7*464
    $read=Invoke-Debugger @{event='memory.read';address=($node-16);size=464}
