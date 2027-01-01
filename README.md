@@ -1,16 +1,27 @@
-# Carnage Heart EXA • Japanese compatibility research
+# Carnage Heart EXA • Japanese edition patches
 
-Clone into `<project>/code/`. Private recordings and game data remain local.
-[Earlier findings and input preparation](tools/History.md)
+**[Download v0.3 experimental](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/download/v0.3.0-experimental/EXA-JP-Combined-0.3.zip)** · [Installation and tests](tools/Combined.md) · [Release history](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases)
 
-[Live hit detection study](tools/HitBoundary.md) · [Depression trials](tools/Depression.md)
+For Japanese UMD ULJM05698 1.01, Windows x64 PPSSPP Gold 2.0.2 and PowerShell 7.2+. Use the ZIP with Invoke-ExaCombined.ps1 in an isolated offline session. Both elevation and posed collision bounds are corrected together. Melee outcomes can reverse and mine damage can change. Avoid multiplayer and saved states.
 
-## Combined JP runtime patch 0.3 (experimental)
+## Evidence and open questions
 
-[Download both fixes](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/tag/v0.3.0-experimental) · [Instructions and validation](tools/Combined.md)
+- [Elevation and weapon coverage](tools/v02-notes.md) · [Depression and Chayka](tools/Depression.md)
+- [Controlled projectile miss](tools/HitBoundary.md) · [Collision bounds](tools/Aabb.md)
+- [Auto Rotate](tools/Rotation.md) remains under investigation. No rotation change ships in v0.3.
+- [Earlier findings and input preparation](tools/History.md) · [Body glossary](https://w.atwiki.jp/chex/pages/299.html) · [Weapon names](https://w.atwiki.jp/chex/pages/307.html)
 
-Use offline only. Corrected bounds can reverse melee outcomes and change mine battles.
-Names follow the [body glossary](https://w.atwiki.jp/chex/pages/299.html) and [weapon table](https://w.atwiki.jp/chex/pages/307.html).
+Clone into `<project>/code/`. Game files, saves and raw captures stay private.
+
+## TRACE adoption
+
+TRACE v1.7.2 adopted 2026-12-31T10:16:55.7817272-05:00.
+Baseline source snapshot 82067c8e575cda761cd045c66b620c98274f4800.
+Reference environment for this work is Windows 11 x64 and PPSSPP Gold
+2.0.2 x64. Existing studies are preserved as historical documentation.
+
+<details>
+<summary>Historical elevation-only releases and experiments</summary>
 
 ## Archived elevation-only patch 0.2
 
@@ -94,13 +105,6 @@ The three near-horizontal rounds are secondary observations in the same
 fight. No population miss rate or universal compatibility is claimed.
 
 
-## TRACE adoption
-
-TRACE v1.7.2 adopted 2026-12-31T10:16:55.7817272-05:00.
-Baseline source snapshot 82067c8e575cda761cd045c66b620c98274f4800.
-Reference environment for this work is Windows 11 x64 and PPSSPP Gold
-2.0.2 x64. Existing studies are preserved as historical documentation.
-
 ## Cross-weapon validation of v0.1
 
 Same isolated JP setup and released patch, Rusty Nail W1 directional
@@ -170,3 +174,5 @@ directory. The pool was released on the results transition. The script
 verified the original update block after restoration. Earlier setup
 attempts excluded a debugger screenshot error, an allocation mismatch
 and two early victories with different rosters. No partial run counted.
+
+</details>
