@@ -3,7 +3,7 @@
 Clone into `<project>/code/`. Private recordings and game data remain local.
 [Earlier findings and input preparation](tools/History.md)
 
-[Depression trials](tools/Depression.md)
+[Live hit detection study](tools/HitBoundary.md) · [Depression trials](tools/Depression.md)
 
 ## Experimental JP runtime patch 0.2
 
