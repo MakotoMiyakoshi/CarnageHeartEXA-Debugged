@@ -1,10 +1,20 @@
 # Carnage Heart EXA • Japanese edition patches
 
-**[Download v0.4](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/download/v0.4.0/EXA-JP-Combined-0.4.zip)** · [日本語 / English installation](tools/Install04.md) · [Validation](tools/Validation04.md) · [Earlier releases](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases)
+**[Download v1.0.0 PRX](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/download/v1.0.0/EXA-JP-v1.0.0-PRX.zip)** · [日本語 / English installation](tools/Install10.md) · [Live validation](tools/Validation10.md) · [Releases](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases)
 
-Japanese UMD ULJM05698 1.01. Windows x64 PPSSPP Gold 2.0.2 and PowerShell 7.2+. Use Invoke-ExaRotation.ps1 with -Bundle for elevation, hit detection and Auto Rotate together. Offline only. Corrected motion and collisions can change later targeting and battle outcomes.
+日本語UMD版 ULJM05698 1.01 用。仰角・俯角、被弾判定枠、自動旋回を通常起動時に修正します。
+旧版を外し、プラグインを有効にしてください。**旧ステートを読み込むと修正が消えます。**
+ゲーム内セーブを使用してください。オフライン専用です。
 
-ZIP SHA-256 9CE67C1A833264D5513CBE4805BDBF6B8EA7B5B949BE42BD49D6B7ED064E1EEA
+Tested on Windows x64 PPSSPP Gold 2.0.2. Enable plugins and cold boot.
+No debugger or scripts required to play. Do not stack fixes or load save
+states. The release retains the validated v0.8 PRX byte for byte.
+An existing v0.8 installation with the matching hash needs no replacement.
+
+- ZIP SHA-256 `a596954c558f45ac02c925696b4a75dbb6916a69c9fda45557f2e2b32eb62814`
+- PRX SHA-256 `4d4604573be864b22d00df93f01cb765bef421b4a981d606460f32cd32ac324f`
+- [Release source](tools/prx08/combined.c) · [Build](tools/prx08/) · [Test protocol](tools/Validation10.md)
+- [v0.4 debugger package](tools/Install04.md) and [its validation](tools/Validation04.md) are historical references.
 
 ## Evidence and open questions
 
