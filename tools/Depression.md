@@ -5,7 +5,7 @@ The predicted sign symmetry held in the cases observed. We measured
 the first displacement from a private pre-fire checkpoint in each arm.
 The experiment reused the existing 76° setup with a negative command.
 Rusty Nail's first launch reached only about −30°. Its exploratory
-captures had different clocks and are excluded. The flying チァーイカ
+captures had different clocks and are excluded. The flying Chayka
 reached about −70° with the same −76° command. We used this body and
 W1 for the comparisons below. No elevation was imposed on live rounds.
 

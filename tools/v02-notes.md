@@ -42,7 +42,7 @@ fixtures are excluded from the count.
 | F10 76° | 10 | 10 | 21 |
 | F12 76° | 12 | 12 | 21 |
 | 185 mm 76° | 1 | 1 | 20 |
-| モレキュール炸裂弾 76°, including fragments | 20 | 13 | 18 |
+| Molecule Explosive 76°, including fragments | 20 | 13 | 18 |
 
 All 50 selected first displacements moved closer to the launch axis,
 with a maximum residual below 0.039°. The F8 pellet launched at 58.095°

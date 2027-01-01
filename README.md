@@ -5,7 +5,14 @@ Clone into `<project>/code/`. Private recordings and game data remain local.
 
 [Live hit detection study](tools/HitBoundary.md) · [Depression trials](tools/Depression.md)
 
-## Experimental JP runtime patch 0.2
+## Combined JP runtime patch 0.3 (experimental)
+
+[Download both fixes](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/tag/v0.3.0-experimental) · [Instructions and validation](tools/Combined.md)
+
+Use offline only. Corrected bounds can reverse melee outcomes and change mine battles.
+Names follow the [body glossary](https://w.atwiki.jp/chex/pages/299.html) and [weapon table](https://w.atwiki.jp/chex/pages/307.html).
+
+## Archived elevation-only patch 0.2
 
 [Download ZIP](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/download/v0.2.0-experimental/EXA-JP-Elevation-0.2.zip) · [日本語の適用手順](tools/Elevation.md) · [Validation and limitations](tools/v02-notes.md)
 
@@ -111,7 +118,7 @@ The shorter preliminary burst window is excluded to avoid double counting.
 | 76° F8 | 8 | 8 | 0.0281 |
 | 76° F10 | 10 | 10 | 0.0317 |
 | 76° F12 | 12 | 12 | 0.0257 |
-| 76° モレキュール炸裂弾 parent | 4 | 4 | 0.0204 |
+| 76° Molecule Explosive parent | 4 | 4 | 0.0204 |
 | 76° fragments | 16 | 9 | 0.0385 |
 | 60° F8 | 8 | 4 | 0.0355 |
 

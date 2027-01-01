@@ -62,7 +62,7 @@ try {
  if($Discover){
   if($OffsetX){throw 'Fixed offset requires the original fixture'}
   $path=Join-Path $OutputDirectory "$Trial-layout.bin"
-  $r=Invoke-Debugger @{event='memory.read';address=0x94e0000;size=0x540000}
+  $r=Invoke-Debugger @{event='memory.read';address=0x9400000;size=0x620000}
   [IO.File]::WriteAllBytes($path,[Convert]::FromBase64String($r.base64))
   $json=python -B "$PSScriptRoot/locate_battle.py" $path
   if($LASTEXITCODE){throw 'Layout not located'}
