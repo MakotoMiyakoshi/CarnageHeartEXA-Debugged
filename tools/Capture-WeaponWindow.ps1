@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][ValidatePattern("^[a-zA-Z0-9]+$")][string]$Trial,[Parameter(Mandatory)][string]$OutputDirectory,[ValidateRange(1,240)][int]$Steps=15,[ValidateSet(24500,33000)][int]$Interval=24500,[int]$Port=43892,[switch]$Test,[switch]$Recycle,[switch]$SeedStale)
+param([Parameter(Mandatory)][ValidatePattern("^[a-zA-Z0-9]+$")][string]$Trial,[Parameter(Mandatory)][string]$OutputDirectory,[ValidateRange(1,240)][int]$Steps=15,[ValidateSet(24500,33000)][int]$Interval=24500,[int]$Port=43892,[switch]$Test,[switch]$Recycle,[switch]$SeedStale,[string]$BundleDir,[long[]]$SampleUs=@())
 $ErrorActionPreference='Stop'
 $out=$OutputDirectory
 $null=New-Item -ItemType Directory -Force -Path $out
@@ -52,7 +52,11 @@ try {
  $new=New-ExaBlock $original
  $log=@()
  try {
-  if($Test){Set-ExaBlock $original $new}
+  if($BundleDir){
+   if(!$Test -or $Recycle -or $SeedStale){throw 'Use Test only with BundleDir'}
+   & "$BundleDir/Invoke-ExaRotation.ps1" -Bundle -Apply -Port $Port
+   if((Get-Digest) -ne (Get-ExaDigest $new)){throw 'Velocity mismatch'}
+  }elseif($Test){Set-ExaBlock $original $new}
   if($SeedStale){
    if(!$Test -or $Recycle){throw 'Stale test requires patched normal allocation'}
    # Dedicated empty pool fixture. Plant a previous-generation marker in
@@ -77,7 +81,9 @@ try {
     $null=Invoke-Debugger @{event='memory.write_u32';address=0x094ecee8;value=0}
    }
    $before=Invoke-Debugger @{event='cpu.status'}
-   $null=Invoke-Debugger @{event='cpu.runUntilTime';relativeUs=$Interval}
+   $dt=if($SampleUs.Count){$SampleUs[$i]-$before.us}else{$Interval}
+   if($dt -lt 1 -or $dt -gt 34000){throw 'Invalid interval'}
+   $null=Invoke-Debugger @{event='cpu.runUntilTime';relativeUs=$dt}
    $until=[datetime]::UtcNow.AddMilliseconds(600)
    do{Start-Sleep -Milliseconds 23;$after=Invoke-Debugger @{event='cpu.status'}}until($after.stepping -or [datetime]::UtcNow -gt $until)
    if(-not $after.stepping -or $after.us -le $before.us){throw 'step error'}
@@ -86,13 +92,13 @@ try {
    if($i+1 -ge $Steps){break}
   }
  } finally {
-  if($Test){
+  if($Test -and !$BundleDir){
    if(-not (Invoke-Debugger @{event='cpu.status'}).stepping){$null=Invoke-Debugger @{event='cpu.stepping'};Start-Sleep -Milliseconds 100}
    Set-ExaBlock $new $original
    if((Get-Digest) -ne $expected){throw 'restore failed'}
   }
  }
  if(!$log.Count){throw "No shot"}
- [pscustomobject]@{test=$Test.IsPresent;recycle=$Recycle.IsPresent;stale=$SeedStale.IsPresent;rows=$log}|ConvertTo-Json -Depth 8|Set-Content "$out\$Trial.json"
+ [pscustomobject]@{test=$Test.IsPresent;bundle=[bool]$BundleDir;recycle=$Recycle.IsPresent;stale=$SeedStale.IsPresent;rows=$log}|ConvertTo-Json -Depth 8|Set-Content "$out\$Trial.json"
  Write-Output "Captured $Trial"
 } finally {$socket.Dispose();$deadline.Dispose()}
