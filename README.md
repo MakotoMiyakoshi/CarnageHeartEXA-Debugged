@@ -1,27 +1,31 @@
-# Carnage Heart EXA Debugged v1.0
+# Carnage Heart EXA Debugged v1.1
 
-**[パッチをダウンロード / Download the patch — EXA-JP-v1.0.0-PRX.zip](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/download/v1.0.0/EXA-JP-v1.0.0-PRX.zip)**
+**[パッチをダウンロード / Download the patch — EXA-JP-v1.1.0-PRX.zip](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/download/v1.1.0/EXA-JP-v1.1.0-PRX.zip)**
 
-[日本語](#ja) · [English](#en) · [GitHub Releases](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.0.0)
+[日本語](#ja) · [English](#en) · [GitHub Releases](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.1.0)
+
+**旧版との併用は避け、ゲームを通常起動してください。RC1と同一のPRXです。停止後の再射撃や戦闘結果が変わります。**
+
+**Replace older versions and start the game fresh. The PRX is identical to RC1. Reissuing fire after cancellation can change battle outcomes.**
 
 <a id="ja"></a>
 
 ## 日本語での導入手順（Windows 11）
 
-日本語UMD版 **ULJM05698 1.01** 用です。仰角・俯角、被弾判定枠、自動旋回を修正します。Windows 版 PPSSPP Gold 2.0.2 で検証しました。オフライン専用です。GitHubのアカウント、デバッガ、チート設定は不要です。
+日本語UMD版 **ULJM05698 1.01** 用です。仰角・俯角、被弾判定枠、自動旋回、射撃停止と再射撃を修正します。Windows 版 PPSSPP Gold 2.0.2 で検証しました。オフライン専用です。GitHubのアカウント、デバッガ、チート設定は不要です。
 
 ### 1. 配布用ZIPをダウンロードする
 
 1. 上の「パッチをダウンロード」を押します。すでに配布用ZIPを入手した方は手順2へ進んでください。
-2. GitHubのトップページから探す場合は、右側の「Releases」から [v1.0.0 の配布ページ](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.0.0) を開きます。
-3. ページ下部の「Assets」を開き、**EXA-JP-v1.0.0-PRX.zip** をクリックします。
+2. GitHubのトップページから探す場合は、右側の「Releases」から [v1.1.0 の配布ページ](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.1.0) を開きます。
+3. ページ下部の「Assets」を開き、**EXA-JP-v1.1.0-PRX.zip** をクリックします。
 
 **間違えやすい点**　緑の「Code」→「Download ZIP」や「Source code (zip)」は開発用です。`CarnageHeartEXA-Debugged-main.zip` にはパッチ本体が入っていません。上のリンクから配布用ZIPを入手してください。
 
 ### 2. ZIPを展開し、コピー元を開く
 
 1. **Windowsキー + E** でエクスプローラーを開き、「ダウンロード」を選びます。保存先を変更した場合はそのフォルダーを開きます。
-2. `EXA-JP-v1.0.0-PRX.zip` を右クリックし、「すべて展開」→「展開」を押します。
+2. `EXA-JP-v1.1.0-PRX.zip` を右クリックし、「すべて展開」→「展開」を押します。
 3. 展開されたフォルダーで **PSP → PLUGINS** と開きます。
 4. `EXACombined` の中に `combined.prx` と `plugin.ini` があることを確認し、一つ上の `PLUGINS` に戻ります。このウィンドウを開いたままにします。
 
@@ -67,20 +71,20 @@ PPSSPPを終了し、`EXACombined` を `PLUGINS` の外へ移してから通常�
 
 ## English installation guide (Windows 11)
 
-For the **Japanese UMD release ULJM05698 1.01**. The patch fixes projectile elevation and depression, hit bounds and Auto Rotate. Tested on PPSSPP Gold 2.0.2 for Windows. Use offline only. No GitHub account, debugger or cheats required.
+For the **Japanese UMD release ULJM05698 1.01**. The patch fixes projectile elevation and depression, hit bounds, Auto Rotate and Stop firing / immediate reissue. Tested on PPSSPP Gold 2.0.2 for Windows. Use offline only. No GitHub account, debugger or cheats required.
 
 ### 1. Download the release ZIP
 
 1. Click **Download the patch** at the top. If you already have the release ZIP, skip to step 2.
-2. To find it from the GitHub project page, look for **Releases** on the right and open the [v1.0.0 release](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.0.0).
-3. Expand **Assets** near the bottom and click **EXA-JP-v1.0.0-PRX.zip**.
+2. To find it from the GitHub project page, look for **Releases** on the right and open the [v1.1.0 release](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.1.0).
+3. Expand **Assets** near the bottom and click **EXA-JP-v1.1.0-PRX.zip**.
 
 **Common mistake** — The green **Code → Download ZIP** button and **Source code (zip)** provide developer files. If your file is named `CarnageHeartEXA-Debugged-main.zip`, it lacks the compiled plugin. Use the download link above.
 
 ### 2. Extract the ZIP and find the folder to copy
 
 1. Press **Windows key + E** to open File Explorer. Select **Downloads** or the folder where you saved the ZIP.
-2. Right-click `EXA-JP-v1.0.0-PRX.zip`, select **Extract All**, then **Extract**.
+2. Right-click `EXA-JP-v1.1.0-PRX.zip`, select **Extract All**, then **Extract**.
 3. In the extracted folder, open **PSP → PLUGINS**.
 4. Check that `EXACombined` contains `combined.prx` and `plugin.ini`. Go back up one level to `PLUGINS`. Keep this window open.
 
@@ -120,18 +124,13 @@ Check for duplicate folders such as `PSP\PSP` or `EXACombined\EXACombined`. Keep
 
 Close PPSSPP, move `EXACombined` outside `PLUGINS`, then launch the game normally. Keep your ISO and saves.
 
----
-
 ## Release and verification
 
-[Live validation](tools/Validation10.md) | [Installation guide](tools/Install10.md)
+[Release tests](tools/Validation11.md) · [Source](tools/prx11/combined.c) · [Build and RC1 tests](tools/prx11/) · [Install](tools/prx11/INSTALL.md)
 
-The v1.0 PRX retains the tested v0.8 binary. If the PRX hash matches, no reinstall is needed.
-
-- ZIP SHA-256 `3963642e75702133501367942f4c7669e5b4acc2eab9600c3c2646631e7c1294`
-- PRX SHA-256 `4d4604573be864b22d00df93f01cb765bef421b4a981d606460f32cd32ac324f`
-- [Release source](tools/prx08/combined.c) · [Build](tools/prx08/) · [Test protocol](tools/Validation10.md)
-- [v0.4 debugger package](tools/Install04.md) and [its validation](tools/Validation04.md) are historical references.
+- ZIP SHA-256 `ad5643106f1638ceb54ab07e1a805e181ed191b3a4e1e01d0f580600d753edde`
+- PRX SHA-256 `43b44232b7069cb64deb8356a2b1f1830b41b37305055ca734cc8c7bb5d9018e`
+- Earlier tests for [v1.0](tools/Validation10.md) and [v0.4](tools/Validation04.md).
 
 ## Evidence and open questions
 

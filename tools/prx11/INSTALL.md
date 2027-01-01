@@ -1,12 +1,12 @@
-# Carnage Heart EXA Debugged v1.1 RC1
+# Carnage Heart EXA Debugged v1.1
 
-**[パッチをダウンロード / Download the patch — EXA-JP-v1.1.0-rc1-PRX.zip](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/download/v1.1.0-rc1/EXA-JP-v1.1.0-rc1-PRX.zip)**
+**[パッチをダウンロード / Download the patch — EXA-JP-v1.1.0-PRX.zip](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/download/v1.1.0/EXA-JP-v1.1.0-PRX.zip)**
 
-[日本語](#ja) · [English](#en) · [GitHub Releases](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.1.0-rc1)
+[日本語](#ja) · [English](#en) · [GitHub Releases](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.1.0)
 
-**試験版です。旧版は先に取り外してください。停止後の射撃や戦闘結果が変化します。**
+**旧版との併用は避け、ゲームを通常起動してください。RC1と同一のPRXです。停止後の再射撃や戦闘結果が変わります。**
 
-**Release candidate. Remove the previous plugin first. Firing after cancellation and battle outcomes may change.**
+**Replace older versions and start the game fresh. The PRX is identical to RC1. Reissuing fire after cancellation can change battle outcomes.**
 
 <a id="ja"></a>
 
@@ -17,15 +17,15 @@
 ### 1. 配布用ZIPをダウンロードする
 
 1. 上の「パッチをダウンロード」を押します。すでに配布用ZIPを入手した方は手順2へ進んでください。
-2. GitHubのトップページから探す場合は、右側の「Releases」から [v1.1.0-rc1 の配布ページ](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.1.0-rc1) を開きます。
-3. ページ下部の「Assets」を開き、**EXA-JP-v1.1.0-rc1-PRX.zip** をクリックします。
+2. GitHubのトップページから探す場合は、右側の「Releases」から [v1.1.0 の配布ページ](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.1.0) を開きます。
+3. ページ下部の「Assets」を開き、**EXA-JP-v1.1.0-PRX.zip** をクリックします。
 
 **間違えやすい点**　緑の「Code」→「Download ZIP」や「Source code (zip)」は開発用です。`CarnageHeartEXA-Debugged-main.zip` にはパッチ本体が入っていません。上のリンクから配布用ZIPを入手してください。
 
 ### 2. ZIPを展開し、コピー元を開く
 
 1. **Windowsキー + E** でエクスプローラーを開き、「ダウンロード」を選びます。保存先を変更した場合はそのフォルダーを開きます。
-2. `EXA-JP-v1.1.0-rc1-PRX.zip` を右クリックし、「すべて展開」→「展開」を押します。
+2. `EXA-JP-v1.1.0-PRX.zip` を右クリックし、「すべて展開」→「展開」を押します。
 3. 展開されたフォルダーで **PSP → PLUGINS** と開きます。
 4. `EXACombined` の中に `combined.prx` と `plugin.ini` があることを確認し、一つ上の `PLUGINS` に戻ります。このウィンドウを開いたままにします。
 
@@ -76,15 +76,15 @@ For the **Japanese UMD release ULJM05698 1.01**. The patch fixes projectile elev
 ### 1. Download the release ZIP
 
 1. Click **Download the patch** at the top. If you already have the release ZIP, skip to step 2.
-2. To find it from the GitHub project page, look for **Releases** on the right and open the [v1.1.0-rc1 release](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.1.0-rc1).
-3. Expand **Assets** near the bottom and click **EXA-JP-v1.1.0-rc1-PRX.zip**.
+2. To find it from the GitHub project page, look for **Releases** on the right and open the [v1.1.0 release](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.1.0).
+3. Expand **Assets** near the bottom and click **EXA-JP-v1.1.0-PRX.zip**.
 
 **Common mistake** — The green **Code → Download ZIP** button and **Source code (zip)** provide developer files. If your file is named `CarnageHeartEXA-Debugged-main.zip`, it lacks the compiled plugin. Use the download link above.
 
 ### 2. Extract the ZIP and find the folder to copy
 
 1. Press **Windows key + E** to open File Explorer. Select **Downloads** or the folder where you saved the ZIP.
-2. Right-click `EXA-JP-v1.1.0-rc1-PRX.zip`, select **Extract All**, then **Extract**.
+2. Right-click `EXA-JP-v1.1.0-PRX.zip`, select **Extract All**, then **Extract**.
 3. In the extracted folder, open **PSP → PLUGINS**.
 4. Check that `EXACombined` contains `combined.prx` and `plugin.ini`. Go back up one level to `PLUGINS`. Keep this window open.
 
