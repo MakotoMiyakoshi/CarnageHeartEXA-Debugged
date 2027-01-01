@@ -1,17 +1,134 @@
-# Carnage Heart EXA • Japanese edition patches
+# Carnage Heart EXA Debugged v1.0
 
-**[Download v1.0.0 PRX](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/download/v1.0.0/EXA-JP-v1.0.0-PRX.zip)** · [日本語 / English installation](tools/Install10.md) · [Live validation](tools/Validation10.md) · [Releases](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases)
+**[パッチをダウンロード / Download the patch — EXA-JP-v1.0.0-PRX.zip](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/download/v1.0.0/EXA-JP-v1.0.0-PRX.zip)**
 
-日本語UMD版 ULJM05698 1.01 用。仰角・俯角、被弾判定枠、自動旋回を通常起動時に修正します。
-旧版を外し、プラグインを有効にしてください。**旧ステートを読み込むと修正が消えます。**
-ゲーム内セーブを使用してください。オフライン専用です。
+[日本語](#ja) · [English](#en) · [GitHub Releases](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.0.0)
 
-Tested on Windows x64 PPSSPP Gold 2.0.2. Enable plugins and cold boot.
-No debugger or scripts required to play. Do not stack fixes or load save
-states. The release retains the validated v0.8 PRX byte for byte.
-An existing v0.8 installation with the matching hash needs no replacement.
+<a id="ja"></a>
 
-- ZIP SHA-256 `a596954c558f45ac02c925696b4a75dbb6916a69c9fda45557f2e2b32eb62814`
+## 日本語での導入手順（Windows 11）
+
+日本語UMD版 **ULJM05698 1.01** 用です。仰角・俯角、被弾判定枠、自動旋回を修正します。Windows 版 PPSSPP Gold 2.0.2 で検証しました。オフライン専用です。GitHubのアカウント、デバッガ、チート設定は不要です。
+
+### 1. 配布用ZIPをダウンロードする
+
+1. 上の「パッチをダウンロード」を押します。すでに配布用ZIPを入手した方は手順2へ進んでください。
+2. GitHubのトップページから探す場合は、右側の「Releases」から [v1.0.0 の配布ページ](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.0.0) を開きます。
+3. ページ下部の「Assets」を開き、**EXA-JP-v1.0.0-PRX.zip** をクリックします。
+
+**間違えやすい点**　緑の「Code」→「Download ZIP」や「Source code (zip)」は開発用です。`CarnageHeartEXA-Debugged-main.zip` にはパッチ本体が入っていません。上のリンクから配布用ZIPを入手してください。
+
+### 2. ZIPを展開し、コピー元を開く
+
+1. **Windowsキー + E** でエクスプローラーを開き、「ダウンロード」を選びます。保存先を変更した場合はそのフォルダーを開きます。
+2. `EXA-JP-v1.0.0-PRX.zip` を右クリックし、「すべて展開」→「展開」を押します。
+3. 展開されたフォルダーで **PSP → PLUGINS** と開きます。
+4. `EXACombined` の中に `combined.prx` と `plugin.ini` があることを確認し、一つ上の `PLUGINS` に戻ります。このウィンドウを開いたままにします。
+
+### 3. PPSSPPから貼り付け先を開く
+
+1. 普段遊んでいるPPSSPPを起動します。ゲームはまだ起動しません。
+2. ホーム画面で「設定」→「システム」を開き、「プラグインを有効化」にチェックを入れます。
+3. 同じ画面の **「メモリスティックフォルダーの場所を開く」** を押します。保存場所を変更する必要はありません。
+4. 新しく開いたエクスプローラーを残し、PPSSPPだけを終了します。
+5. 新しいウィンドウで `PSP` を開きます。すでに `SYSTEM` や `SAVEDATA` が見えていれば、その場所が `PSP` の中です。
+6. `PLUGINS` を開きます。なければ空白を右クリックし、「新規作成」→「フォルダー」で `PLUGINS` を作って開きます。
+
+### 4. EXACombined をフォルダーごとコピーする
+
+1. 貼り付け先に旧版の `EXAElevation` や `EXACombined` があれば、デスクトップなど `PLUGINS` の外へ移動して保管します。ほかのパッチとの併用は避けてください。
+2. 手順2のウィンドウで **EXACombined** を一度クリックし、**Ctrl + C** を押します。
+3. 手順3で開いたPPSSPP側の **PLUGINS** の空白部分をクリックし、**Ctrl + V** を押します。
+4. 次の2ファイルがあることを確認します。説明書のコピーは不要です。
+
+```text
+PSP\PLUGINS\EXACombined\combined.prx
+PSP\PLUGINS\EXACombined\plugin.ini
+```
+
+`PSP\PSP` や `EXACombined\EXACombined` と二重になっていないか確認してください。ISOの保存先や `SAVEDATA` には貼り付けません。
+
+### 5. 起動して適用を確認する
+
+1. PPSSPPを開き、日本語版EXAのISOを選んでタイトル画面まで通常起動します。ゲーム内のロード機能で続きを遊べます。
+2. PPSSPP側の `EXACombined` を開き、**F5** で表示を更新します。起動時に `status.txt` が作られます。ZIPには入っていません。
+3. `status.txt` の更新日時が今回の起動時刻で、中身が **APPLIED** なら成功です。
+4. 表示されない場合はPPSSPPを終了し、配置、プラグイン設定、ゲームの版を確認します。古い `status.txt` があれば別の場所に移してから再起動します。
+
+**ステートロードに注意**　古いステートを読み込むと、APPLIEDの表示が残っていても修正が消えることがあります。自動ステート読込も無効にし、通常起動してゲーム内セーブを使ってください。
+
+### 6. 元に戻す
+
+PPSSPPを終了し、`EXACombined` を `PLUGINS` の外へ移してから通常起動します。ISOやセーブデータを削除する必要はありません。
+
+---
+
+<a id="en"></a>
+
+## English installation guide (Windows 11)
+
+For the **Japanese UMD release ULJM05698 1.01**. The patch fixes projectile elevation and depression, hit bounds and Auto Rotate. Tested on PPSSPP Gold 2.0.2 for Windows. Use offline only. No GitHub account, debugger or cheats required.
+
+### 1. Download the release ZIP
+
+1. Click **Download the patch** at the top. If you already have the release ZIP, skip to step 2.
+2. To find it from the GitHub project page, look for **Releases** on the right and open the [v1.0.0 release](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.0.0).
+3. Expand **Assets** near the bottom and click **EXA-JP-v1.0.0-PRX.zip**.
+
+**Common mistake** — The green **Code → Download ZIP** button and **Source code (zip)** provide developer files. If your file is named `CarnageHeartEXA-Debugged-main.zip`, it lacks the compiled plugin. Use the download link above.
+
+### 2. Extract the ZIP and find the folder to copy
+
+1. Press **Windows key + E** to open File Explorer. Select **Downloads** or the folder where you saved the ZIP.
+2. Right-click `EXA-JP-v1.0.0-PRX.zip`, select **Extract All**, then **Extract**.
+3. In the extracted folder, open **PSP → PLUGINS**.
+4. Check that `EXACombined` contains `combined.prx` and `plugin.ini`. Go back up one level to `PLUGINS`. Keep this window open.
+
+### 3. Open the destination from PPSSPP
+
+1. Start the copy of PPSSPP you normally use. Stay on the home screen.
+2. Open **Settings → System** and check **Enable plugins**.
+3. On the same screen, click **Show Memory Stick folder**. Leave the storage location unchanged.
+4. Keep the new File Explorer window open and close PPSSPP.
+5. In the new window, open `PSP`. If you already see `SYSTEM` or `SAVEDATA`, you are inside `PSP`.
+6. Open `PLUGINS`. If it is missing, right-click an empty space, select **New → Folder**, name it `PLUGINS` and open it.
+
+### 4. Copy the entire EXACombined folder
+
+1. If the destination contains an older `EXAElevation` or `EXACombined`, move it outside `PLUGINS`, for example to your desktop. Avoid stacking patches.
+2. In the window from step 2, click **EXACombined** once and press **Ctrl + C**.
+3. In the PPSSPP **PLUGINS** window from step 3, click an empty space and press **Ctrl + V**.
+4. Check for these two files. You can leave the instructions in the extracted folder.
+
+```text
+PSP\PLUGINS\EXACombined\combined.prx
+PSP\PLUGINS\EXACombined\plugin.ini
+```
+
+Check for duplicate folders such as `PSP\PSP` or `EXACombined\EXACombined`. Keep the plugin out of your ISO folder and `SAVEDATA`.
+
+### 5. Check that the patch loaded
+
+1. Open PPSSPP and launch the Japanese EXA ISO normally. Wait for the title screen. You can continue using the game's own load menu.
+2. Open the installed `EXACombined` folder and press **F5** to refresh it. The plugin creates `status.txt` at startup. This file is absent from the ZIP.
+3. Check that `status.txt` was updated during this launch and contains **APPLIED**.
+4. If the check fails, close PPSSPP and verify the folder layout, plugin setting and game edition. Move any old `status.txt` elsewhere before trying again.
+
+**Save states** — Loading an old emulator state can remove the fixes while leaving APPLIED on disk. Disable automatic state loading, start the game normally and use in-game saves.
+
+### 6. Uninstall
+
+Close PPSSPP, move `EXACombined` outside `PLUGINS`, then launch the game normally. Keep your ISO and saves.
+
+---
+
+## Release and verification
+
+[Live validation](tools/Validation10.md) | [Installation guide](tools/Install10.md)
+
+The v1.0 PRX retains the tested v0.8 binary. If the PRX hash matches, no reinstall is needed.
+
+- ZIP SHA-256 `3963642e75702133501367942f4c7669e5b4acc2eab9600c3c2646631e7c1294`
 - PRX SHA-256 `4d4604573be864b22d00df93f01cb765bef421b4a981d606460f32cd32ac324f`
 - [Release source](tools/prx08/combined.c) · [Build](tools/prx08/) · [Test protocol](tools/Validation10.md)
 - [v0.4 debugger package](tools/Install04.md) and [its validation](tools/Validation04.md) are historical references.
@@ -37,7 +154,7 @@ Reference environment for this work is Windows 11 x64 and PPSSPP Gold
 
 ## Archived elevation-only patch 0.2
 
-[Download ZIP](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/download/v0.2.0-experimental/EXA-JP-Elevation-0.2.zip) · [日本語の適用手順](tools/Elevation.md) · [Validation and limitations](tools/v02-notes.md)
+[Download ZIP](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/download/v0.2.0-experimental/EXA-JP-Elevation-0.2.zip) · [日本語の適用手順](tools/Elevation.md) · [Validation and limitations](tools/v02-notes.md)
 
 ZIP SHA-256 `6ccf143250298e228ed1b00572e34c09df0bce72b86262c61fc3b785cfad17b2`
 
@@ -57,7 +174,7 @@ Historical 0.1 results follow. Use the 0.1 tag to reproduce those tests.
 
 ## Experimental JP runtime patch 0.1
 
-[Download the experimental ZIP](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/releases/download/v0.1.0-experimental/EXA-JP-Elevation-0.1.zip) · [v0.1 instructions](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Research/blob/v0.1.0-experimental/tools/Elevation.md)
+[Download the experimental ZIP](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/download/v0.1.0-experimental/EXA-JP-Elevation-0.1.zip) · [v0.1 instructions](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/blob/v0.1.0-experimental/tools/Elevation.md)
 
 ZIP SHA-256 7843b3d2bc5148d63ce32d83fca1d565393598e6c082af7d801ac4383d0c5065
 
