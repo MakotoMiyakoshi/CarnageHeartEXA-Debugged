@@ -4,7 +4,7 @@ param(
     [string[]]$Buttons = @(),
     [ValidateRange(1,65535)][int]$Port = 43892,
     [ValidateRange(1,1000)][int]$CaptureSteps = 44,
-    [ValidateRange(0,999)][int]$RamFirst = 15, [ValidateRange(0,2)][double]$OffsetX=0, [ValidateSet(33000,33367)][int]$Interval=33000
+    [ValidateRange(0,999)][int]$RamFirst = 15, [ValidateRange(0,2)][double]$OffsetX=0, [ValidateSet(33000,33367)][int]$Interval=33000, [long[]]$SampleUs=@()
 )
 $ErrorActionPreference='Stop'
 if ($RamFirst -ge $CaptureSteps) { throw 'Capture must contain at least one memory sample' }
@@ -58,6 +58,7 @@ try {
   $null=Invoke-Debugger @{event='cpu.stepping'}
   Start-Sleep -Milliseconds 100
  }
+ if($SampleUs.Count -and ($SampleUs.Count -ne $CaptureSteps -or $OffsetX -or $RamFirst)){throw 'Invalid absolute schedule'}
  $shifted=$false
  for($i=0;$i -lt $CaptureSteps;$i++){
   if($OffsetX -ne 0 -and !$shifted){
@@ -84,13 +85,16 @@ try {
    }
   }
   $before=Invoke-Debugger @{event='cpu.status'}
-  $null=Invoke-Debugger @{event='cpu.runUntilTime';relativeUs=$Interval}
-  $until=[DateTime]::UtcNow.AddMilliseconds(280)
+  $delay=if($SampleUs.Count){$SampleUs[$i]-$before.us}else{$Interval}
+  if($delay -lt 1 -or $delay -gt 5000000){throw 'Invalid delay'}
+  $null=Invoke-Debugger @{event='cpu.runUntilTime';relativeUs=$delay}
+  $until=[DateTime]::UtcNow.AddMilliseconds(280+$delay/500)
   do {Start-Sleep -Milliseconds 18; $after=Invoke-Debugger @{event='cpu.status'}}
   until(($after.stepping -and $after.us -gt $before.us) -or [DateTime]::UtcNow -ge $until)
   if(-not $after.stepping -or $after.us -le $before.us){
     $null=Invoke-Debugger @{event="cpu.stepping"};Start-Sleep -Milliseconds 100; $after=Invoke-Debugger @{event="cpu.status"};if(-not $after.stepping -or $after.us -le $before.us){throw "step failed"}
   }
+  if($SampleUs.Count -and [math]::Abs([long]$after.us-$SampleUs[$i]) -gt 200){throw "Timing mismatch $($after.us) vs $($SampleUs[$i])"}
   if($i -ge $RamFirst){
    $path=Join-Path $OutputDirectory "$Trial-$i.gz"
    $file=[IO.File]::Open($path,'CreateNew')
