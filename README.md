@@ -8,7 +8,7 @@ For Japanese UMD ULJM05698 1.01, Windows x64 PPSSPP Gold 2.0.2 and PowerShell 7.
 
 - [Elevation and weapon coverage](tools/v02-notes.md) · [Depression and Chayka](tools/Depression.md)
 - [Controlled projectile miss](tools/HitBoundary.md) · [Collision bounds](tools/Aabb.md)
-- [Auto Rotate](tools/Rotation.md) remains under investigation. No rotation change ships in v0.3.
+- [Auto Rotate](tools/Rotation.md) was reproduced. No rotation change ships in v0.3.
 - [Earlier findings and input preparation](tools/History.md) · [Body glossary](https://w.atwiki.jp/chex/pages/299.html) · [Weapon names](https://w.atwiki.jp/chex/pages/307.html)
 
 Clone into `<project>/code/`. Game files, saves and raw captures stay private.
