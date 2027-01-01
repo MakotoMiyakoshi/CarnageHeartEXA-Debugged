@@ -2,11 +2,59 @@
 
 **[パッチをダウンロード / Download the patch — EXA-JP-v1.1.0-PRX.zip](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/download/v1.1.0/EXA-JP-v1.1.0-PRX.zip)**
 
-[日本語](#ja) · [English](#en) · [GitHub Releases](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.1.0)
+[日本語の導入手順](#ja) · [English installation](#en) · [Four fixes](#four-bugs-fixed-in-v11) · [GitHub Releases](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.1.0)
 
 **旧版との併用は避け、ゲームを通常起動してください。RC1と同一のPRXです。停止後の再射撃や戦闘結果が変わります。**
 
 **Replace older versions and start the game fresh. The PRX is identical to RC1. Reissuing fire after cancellation can change battle outcomes.**
+
+## v1.1で修正した四つの不具合
+
+日本語UMD版 **ULJM05698 1.01** が対象です。Windows版 PPSSPP Gold 2.0.2 で検証しました。四つの修正は通常起動時にまとめて適用されます。ROMは変更しません。
+
+### 1. 仰角・俯角が大きいと弾道が砲身の向きから外れる
+
+真上や真下に近い目標へ撃つと、一部の弾は砲身が正しく向いていても、実際には狙いより水平に近い方向へ飛びました。発射直後から小さい水平速度が、減速用の下限まで引き上げられるためです。
+
+**修正後**　最初の更新で下限にかかる弾だけ、その下限処理を除外します。角度で一律に切り替える方式ではありません。通常弾が飛行中に減速して下限に達した場合は従来の処理を維持します。[弾道と減速の検証](tools/v02-notes.md)
+
+### 2. 姿勢によって命中するはずの弾を見落とす
+
+機体の部位が回転すると、詳細な判定の前に使う外枠（AABB）が一部の方向で小さくなり、弾が部位を横切っても詳細判定に進めないことがありました。境界試験では、命中が遅れた例と観測中に命中しなかった例を確認しました。
+
+**修正後**　回転した各部位の広がりをワールド座標の軸ごとに計算し直し、外枠に収めます。部位そのものの判定形状や被弾時のモーションは変更していません。[境界試験](tools/Aabb.md)
+
+### 3. 自動旋回がロック対象とは別の機体を向く
+
+ロック対象と射撃・格闘の攻撃対象が異なると、自動旋回が攻撃対象の座標を使い、ロックした機体から機首がそれることがありました。
+
+**修正後**　自動旋回はロック対象の座標を取得します。射撃・格闘は選択済みの攻撃対象を維持します。対象を意図的に分けた試験で両方の識別番号と取得座標を確認しました。[旋回と攻撃対象の検証](tools/Validation10.md)
+
+### 4. 射撃停止後も「自機射撃中」が残り、直後の再射撃が無効になる
+
+連射中に射撃停止チップを実行すると、残りの弾は止まっても射撃動作が残る場合がありました。そのため直後の条件分岐で射撃中と判定され、同じ処理周期に再射撃を指示しても重複扱いで発射予約が入らないことがありました。
+
+**修正後**　停止時に射撃動作も終了させ、直後の状態判定と再射撃予約を正常化しました。次弾までの準備時間や冷却時間は残ります。徹甲弾の範囲・ガンサイト・方向指定射撃で計144通りの停止時点を検証しました。[射撃停止と連射の検証](tools/Validation11.md)
+
+## Four bugs fixed in v1.1
+
+All four fixes load together at startup for Japanese UMD **ULJM05698 1.01**. Tested on PPSSPP Gold 2.0.2 for Windows. The ROM stays unchanged.
+
+### 1. Steep shots flew flatter than the barrel indicated
+
+A horizontal speed floor intended for deceleration could increase horizontal speed on the first update of a steep upward or downward shot. The fix exempts rounds that trigger the floor on that first update. Rounds that slow to the floor later retain normal drag and limiting. [Flight tests](tools/v02-notes.md)
+
+### 2. A change in pose could hide a hit
+
+The preliminary bounding box could exclude part of a rotated component, skipping the detailed hit test. Controlled shots showed both a late hit and a missed hit within the observation window. The fix computes each extent along the correct world axis. Detailed part shapes and hit reactions stay unchanged. [Boundary tests](tools/Aabb.md)
+
+### 3. Auto Rotate could turn toward the wrong OKE
+
+When the lock and attack targets differed, steering could use the attack target’s coordinates. Auto Rotate now reads the lock point while shooting and melee retain their own target. Tests checked target IDs and coordinates with conflicting targets. [Target tests](tools/Validation10.md)
+
+### 4. Stop firing could leave a stale firing state and lose the next burst
+
+Stopping a burst could cancel the remaining rounds while leaving the firing motion active. A firing check could still return true, and the duplicate-command guard could discard a new burst in the same update. Stop firing now ends that motion so the next request can queue. Preparation and cooldown still apply. Tests covered 144 AP stop timings across range, gun sight and directional fire. [Burst tests](tools/Validation11.md)
 
 <a id="ja"></a>
 
