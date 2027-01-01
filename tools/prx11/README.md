@@ -39,3 +39,67 @@ fire without stop, all-action halt and reticle off. Require equal shot
 timing and ammo and cooldown traces for these controls. Require repeated
 treatment results. Repeat the v1.0 geometry, flight and turn panel and
 the five cold-start controls.
+
+## p4000 live battle results
+
+All 36 runs passed. Two independent checkpoint fixtures, Chayka AP
+and Rusty Nail 215 mm, each with 4 intervention types, 2 observations
+and 2 versions, plus 4 treatment repeats. Simulated chip execution set
+to 90/s. Directional fire at 60 degrees, eight shots requested. Intervene
+after the first shot and use the immediately following chip in the same
+update to either assess firing or issue two more shots. No firing animation
+or ammunition fields were set by the harness.
+
+| Metric | v1.0 | v1.1 RC1 |
+|---|---|---|
+| Firing immediately after Stop firing | true | false |
+| New rounds queued and emitted, both weapons | 0 | 2 |
+| AP uninterrupted shot sample indices | 15,20,25,30,35,40,45,50 | identical |
+| 215 mm uninterrupted shot sample indices | 8,25,42,59,76,93,110,127 | identical |
+
+The additional rounds appeared at samples 28 and 33 (AP), 25 and 42
+(215 mm). Immediate reissue means acceptance in the same update. The
+weapon still has to prepare and cool down. The new rounds matched the
+all-action halt control in timing. A duplicate fire command without a
+stop did not restart or extend either burst. Control traces matched for
+chip state, ammunition, pending and remaining counts, cooldown bits and
+sampled births. Checked new owner-zero rounds in the first 64 slots,
+guarded the pool cursor and independently checked ammunition loss.
+Sample indices count nominal 33,333 microsecond steps, not host time.
+
+## p4100 and p4200
+
+All five cold-start controls passed with the release binary alone when
+enabled. Fresh APPLIED markers appeared in 1602 and 1303 ms. The
+debugger-free [p3600 panel](../prx08/README.md) was repeated with this
+build and a separate test-only observer. The entire report matched the
+v1.0 reference digest (167 projectile steps, 183 poses, 516 steering
+cases per arm). No new endurance run. The live stop tests used a debugger
+to restore the verified runtime blocks after loading private checkpoints.
+No claims for other fire commands, weapons, arbitrary cancellation phases,
+online battles, replays or hardware. Programs relying on the old delay
+may act differently. Avoid loading emulator states.
+
+## Reproduction
+
+Use private archives outside the repository and fresh output paths.
+For p4000 launch the ISO in an isolated PPSSPP instance with the release
+plugin and localhost debugger. Run Capture-Halt.ps1 -Lab ARCHIVES
+-Run NEW -Port PORT. Run python -B p4000_halt.py NEW/panel. The untouched
+states are airapshot and c215shot with r27 range metadata. Keep NEW private.
+For p4100 and p4200 use the corresponding p3500 and p3600 procedures with
+the scripts in this directory and the new numbered analyzers. Use the
+same PSPDEV toolchain and SHA sources described in ../prx06/README.md.
+The p4000 validator was first invoked before capture completed and found
+a missing file. Only the complete 36-run panel was counted.
+
+Rebuilding produced the same PRX. Reanalysis of the final inputs matched.
+
+| Artifact | SHA-256 |
+|---|---|
+| p4000 panel.json | 8dfdab1fdb13696070a933043c351a144291d487e3b36667222b1b90a577854b |
+| p4100 boots.json | 43673cf5c65d290ffc6d505ab1e202bc370ba27e90d19273781ab748abf800bb |
+| p4200 replay.json | e56cb9c6b933030d4d5bb0b64e5ec08197d1d68294b01c881c4a18b4d5fa9353 |
+| RC1 ZIP | 80cd81098b8322f5b162904e5f275d4a22e65f42791c265a6f4dfba9a9b48588 |
+
+[Installation and removal](INSTALL.md)
