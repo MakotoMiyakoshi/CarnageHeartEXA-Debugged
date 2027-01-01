@@ -1,0 +1,163 @@
+/* Japanese UMD ULJM05698. No persistent game writes. */
+#include <pspmoduleinfo.h>
+#include <pspiofilemgr.h>
+#include <psputils.h>
+#include <stdint.h>
+#include "sha256.h"
+PSP_MODULE_INFO("EXA_Combined", PSP_MODULE_USER, 1, 1);
+
+#define SPAWN ((volatile uint32_t *)0x08812474)
+#define UPDATE ((volatile uint32_t *)0x08813574)
+#define LOG_PATH "ms0:/PSP/PLUGINS/EXACombined/status.txt"
+
+static int matches(const volatile void *addr, unsigned size, const char *hex) {
+    SHA256_CTX ctx;
+    BYTE digest[32];
+    const char digits[]="0123456789abcdef";
+    sha256_init(&ctx);
+    sha256_update(&ctx, (const BYTE *)addr, size);
+    sha256_final(&ctx,digest);
+    for (unsigned i=0;i<32;i++)
+        if (digits[digest[i]>>4]!=hex[i*2] || digits[digest[i]&15]!=hex[i*2+1]) return 0;
+    return 1;
+}
+
+#define OUTLINE ((volatile uint32_t *)0x0883f7f8)
+#define SITE (OUTLINE+53)
+static int prepare_box(uint32_t *out) {
+    static const unsigned pair[3][2]={{4,16},{8,32},{24,36}};
+    for(unsigned i=0;i<3;i++){
+        unsigned a=pair[i][0],b=pair[i][1];
+        out[4*i]=0x8fa80000|a;
+        out[4*i+1]=0x8fa90000|b;
+        out[4*i+2]=0xafa90000|a;
+        out[4*i+3]=0xafa80000|b;
+    }
+    /* Transpose only the scaled basis, initialize once and union later parts.
+       Reuse both calls from the already verified Japanese build. */
+    out[12]=0x02a02025; out[13]=0x0274200a; out[14]=0x02e02825;
+    out[15]=SITE[2]; out[16]=0x03a03025; out[17]=0x12800004;
+    out[18]=0x02602025; out[19]=0x02602825; out[20]=SITE[20];
+    out[21]=0x02a03025;
+    return matches(out,88,"ee8c6ee92356b2781314619b504719e62192a77561da935710e3b4c0ffbcd183");
+}
+
+#define TURN ((volatile uint32_t *)0x088503fc)
+#define ROT_HASH "e640e52525ac722cdf78b459a3191952a0a4a9e7a40e6175fb79c995f7532e51"
+#define IDX(offset) (((offset)-0x3fc)/4)
+static uint32_t old_turn[374],new_turn[374];
+static int prepare_turn(void) {
+    for(unsigned i=0;i<374;i++) old_turn[i]=new_turn[i]=TURN[i];
+    /* Keep the availability check and shared getter. Prefer lock for the cone. */
+    uint32_t cone[]={0x00402025,0x8e859f74,0x04a20001,0x8e859f78,
+        TURN[IDX(0x4c0)],TURN[IDX(0x4c4)],TURN[IDX(0x4c8)],TURN[IDX(0x4cc)],
+        TURN[IDX(0x4d4)],TURN[IDX(0x4dc)],0};
+    /* Only a conflicting Auto Rotate request uses a temporary lock point.
+       Preserve explicit firing turns and restore the matrix source argument. */
+    uint32_t heading[]={
+        0x3417af60,0x0217b821,0x16600010,0x8e88b118,0x1515000e,
+        0x8e869f74,0x04c0000c,0x8e899f78,0x0520000a,0x02002025,
+        0x11260008,0x27a50040,0x2407ffff,0x34080000,0x44806000,
+        0x0c000000|(0x0881efe4>>2),0,0x54400001,0x27b70040,
+        0x26050030,0x03a03025,0x27a70040,0x8ca80000,0x24c60004,
+        0x24a50004,0x14c7fffc,0xacc8fffc,0x26050030,TURN[IDX(0x5d4)],0,0,0,0};
+    for(unsigned i=0;i<11;i++) new_turn[IDX(0x4b4)+i]=cone[i];
+    for(unsigned i=0;i<33;i++) new_turn[IDX(0x56c)+i]=heading[i];
+    new_turn[IDX(0x654)]=0x02e02825;
+    new_turn[IDX(0x65c)]=0;
+    return matches(new_turn,sizeof new_turn,ROT_HASH);
+}
+static void write_turn(const uint32_t *src){
+    for(unsigned i=0;i<374;i++) if(old_turn[i]!=new_turn[i]) TURN[i]=src[i];
+}
+
+/* Only the firing category of Halt Action. Reuse the original weapon
+   cleanup for every active fire script. Keep the active-state guard,
+   cooldown, shot cancellation and normal duplicate-command policy. */
+#define HALT ((volatile uint32_t *)0x08844290)
+#define SKIP_CLEAR (0x178/4)
+static int check(int applied) {
+    return matches(HALT,472,applied ?
+        "4eddca17f9950a2e4c24e7e52e18267ecebc14e763ff54ce2bccdb1ed897f063":
+        "8e90414938259107727f22625c23a3afd00b212d21d0bb57692a45c292a5dbc7") &&
+       matches((void *)0x088434c0,96,"83f4016f2f2491a3ab23fd463e445cbcc41c80b04b5593982d911f534b24d330") &&
+       matches((void *)0x0884cf00,160,"5bc36f073fbe59087b117c5569540303cda4b7263ddfc2c2660c853bbe5f065b") &&
+       matches((void *)0x088429b4,248,"8e999812d4b2c549c433b55f5846fe6b79d5ee97b180a2067fb82766e682d233") &&
+       matches(TURN,1496,applied ? ROT_HASH :
+        "06035cd7b40e0a3ee97f130cdd3d2a47100a497768719010c1c49ded4e452806") &&
+       matches((void *)0x0883d558,124,"38e1838ba81f66243eb27debbeeaa176ff1536d4b39a534bd82bab6a3732ed90") &&
+       matches((void *)0x0881efe4,176,"573374405b741b92289ba72f37ace3eee6a862aac603890fe71e71c57340e172") &&
+       matches(OUTLINE,448,applied ?
+       "98916b3b45c83f408fbdf18302d70c6250b1aa589b5997fe8163542a7ea14c21":
+       "d6175a6a15af65816a459ee216e4b1228af1a97e608c14b0bbf228ee2a784009") &&
+       matches((void *)0x08b0d32c,176,"f4b9d9fd131baf55932a4f1890d825e23e55de1f5963cab70052df2d6c785016") &&
+       matches((void *)0x08b0d2e0,76,"02c75339862e2845e93747485062ad2baa2f1b12688bc965d02fd055e892ade9") &&
+       matches(SPAWN,268,applied ?
+       "ded887aec29f68abf808ebb4eeecf42c42718d3b7c34d29d589e56a9c91152db":
+       "d5b80325dc2ebb5c511efc32e0b369b6679badbff4214e15bc3004af406a13d7") &&
+       matches(UPDATE,176,applied ?
+       "0c0f5fe1a9e414fb2891470e86dac754b3f88f05577847d1ffdfcff4f050e8ac":
+       "d807b6d03cc207a14523d561bc7ff7b774e0e9d5969584d7817a1f16ebeb49af") &&
+       matches((void *)0x08b53c00,28,"cc04db63410fddccbc06f8bb6e21ec747bc5658d015b0bc0e6676efae518c4d3") &&
+       matches((void *)0x08b53d08,32,"27baa3bfef0daa0b6970416785dfd497732f837ac2f878b301b0dd2aebdca2de") &&
+       matches((void *)0x08b53dd0,48,"6cabcb3faa8586b4589c4803c6e327483d601f08ba7ddf7a23e065447833d128");
+}
+
+static void sync_code(void) {
+    sceKernelDcacheWritebackRange((void *)HALT,472);
+    sceKernelIcacheInvalidateRange((void *)HALT,472);
+    sceKernelDcacheWritebackRange((void *)TURN,1496);
+    sceKernelIcacheInvalidateRange((void *)TURN,1496);
+    sceKernelDcacheWritebackRange((void *)SITE,88);
+    sceKernelIcacheInvalidateRange((void *)SITE,88);
+    sceKernelDcacheWritebackRange((void *)SPAWN,268);
+    sceKernelDcacheWritebackRange((void *)UPDATE,176);
+    sceKernelIcacheInvalidateRange((void *)SPAWN,268);
+    sceKernelIcacheInvalidateRange((void *)UPDATE,176);
+}
+
+static const char *install(void) {
+    if (!check(0)) return check(1) ? "ALREADY_ACTIVE" : "SKIPPED_BUILD";
+    uint32_t save[44],next[44];
+    for(unsigned i=0;i<44;i++) next[i]=save[i]=UPDATE[i];
+    uint32_t skip=HALT[SKIP_CLEAR];
+    uint32_t reset=SPAWN[8];
+    /* Preserve the original call, move the floor decision to age zero,
+       retain a per-round flag in W and clear it at allocation. */
+    next[37]=save[35];
+    next[2]=0x8e2701a4; next[3]=0x45010026; next[4]=0x8e2900bc;
+    next[14]=0x340a0001; next[17]=0x27a40020; next[21]=0x27a60020;
+    next[32]=0x0147480a; next[35]=0x55200005; next[36]=0xae2900bc;
+    if (!matches(next,176,"0c0f5fe1a9e414fb2891470e86dac754b3f88f05577847d1ffdfcff4f050e8ac"))
+        return "SKIPPED_PAYLOAD";
+    uint32_t box[22],original[22];
+    if(!prepare_box(box) || !prepare_turn()) return "SKIPPED_PAYLOAD";
+    for(unsigned i=0;i<22;i++) original[i]=SITE[i];
+    for(unsigned i=0;i<22;i++) SITE[i]=box[i];
+    HALT[SKIP_CLEAR]=0; /* nop */
+    write_turn(new_turn);
+    SPAWN[8]=0xafa000ac;
+    for(unsigned i=0;i<44;i++) if(next[i]!=save[i]) UPDATE[i]=next[i];
+    sync_code();
+    if(check(1)) return "APPLIED";
+    for(unsigned i=0;i<44;i++) if(next[i]!=save[i]) UPDATE[i]=save[i];
+    HALT[SKIP_CLEAR]=skip;
+    write_turn(old_turn);
+    SPAWN[8]=reset;
+    for(unsigned i=0;i<22;i++) SITE[i]=original[i];
+    sync_code();
+    return check(0) ? "ROLLED_BACK":"RESET_REQUIRED";
+}
+
+int module_start(SceSize args, void *argp) {
+    (void)args; (void)argp;
+    const char *msg=install();
+    SceUID fd=sceIoOpen(LOG_PATH,PSP_O_WRONLY|PSP_O_CREAT|PSP_O_TRUNC,0666);
+    if(fd>=0){
+        unsigned len=0;
+        while(msg[len]) len++;
+        sceIoWrite(fd,msg,len);
+        sceIoClose(fd);
+    }
+    return 0;
+}
