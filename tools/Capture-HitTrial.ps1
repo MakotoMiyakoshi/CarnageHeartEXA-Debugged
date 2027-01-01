@@ -4,7 +4,7 @@ param(
     [string[]]$Buttons = @(),
     [ValidateRange(1,65535)][int]$Port = 43892,
     [ValidateRange(1,1000)][int]$CaptureSteps = 44,
-    [ValidateRange(0,999)][int]$RamFirst = 15, [ValidateRange(0,2)][double]$OffsetX=0, [ValidateSet(33000,33367)][int]$Interval=33000, [long[]]$SampleUs=@()
+    [ValidateRange(0,999)][int]$RamFirst = 15, [ValidateRange(0,2)][double]$OffsetX=0, [ValidateSet(33000,33367)][int]$Interval=33000, [long[]]$SampleUs=@(), [switch]$Discover, [ValidateRange(1000,5000000)][int]$StepUs, [int]$ExtraBase, [int]$ExtraSize
 )
 $ErrorActionPreference='Stop'
 if ($RamFirst -ge $CaptureSteps) { throw 'Capture must contain at least one memory sample' }
@@ -59,6 +59,19 @@ try {
   Start-Sleep -Milliseconds 100
  }
  if($SampleUs.Count -and ($SampleUs.Count -ne $CaptureSteps -or $OffsetX -or $RamFirst)){throw 'Invalid absolute schedule'}
+ if($Discover){
+  if($OffsetX){throw 'Fixed offset requires the original fixture'}
+  $path=Join-Path $OutputDirectory "$Trial-layout.bin"
+  $r=Invoke-Debugger @{event='memory.read';address=0x94e0000;size=0x540000}
+  [IO.File]::WriteAllBytes($path,[Convert]::FromBase64String($r.base64))
+  $json=python -B "$PSScriptRoot/locate_battle.py" $path
+  if($LASTEXITCODE){throw 'Layout not located'}
+  $layout=$json|ConvertFrom-Json
+  $ranges=,@($layout.pool,0x91010)
+  foreach($pair in $layout.units){$ranges+=@(@($pair[0],0xc000),@($pair[1],0x1800))}
+  if($ExtraSize){$ranges+=,@($ExtraBase,$ExtraSize)}
+  ConvertTo-Json -InputObject $ranges -Compress|Set-Content "$OutputDirectory/$Trial-ranges.json"
+ }
  $shifted=$false
  for($i=0;$i -lt $CaptureSteps;$i++){
   if($OffsetX -ne 0 -and !$shifted){
@@ -85,7 +98,7 @@ try {
    }
   }
   $before=Invoke-Debugger @{event='cpu.status'}
-  $delay=if($SampleUs.Count){$SampleUs[$i]-$before.us}else{$Interval}
+  $delay=if($SampleUs.Count){$SampleUs[$i]-$before.us}elseif($StepUs){$StepUs}else{$Interval}
   if($delay -lt 1 -or $delay -gt 5000000){throw 'Invalid delay'}
   $null=Invoke-Debugger @{event='cpu.runUntilTime';relativeUs=$delay}
   $until=[DateTime]::UtcNow.AddMilliseconds(280+$delay/500)
@@ -100,7 +113,7 @@ try {
    $file=[IO.File]::Open($path,'CreateNew')
    $zip=[IO.Compression.GZipStream]::new($file,[IO.Compression.CompressionLevel]::Fastest)
    try {
-    $ranges=@(@(0x94ed020,0x91010),@(0x965f9f0,0xc000),@(0x96aee40,0x1800),@(0x96d8150,0xc000),@(0x97162c0,0x1800),@(0x97400b0,0xc000),@(0x977e300,0x1800),@(0x97a81b0,0xc000),@(0x97e6400,0x1800),@(0x9810270,0xc000),@(0x984e4c0,0x1800),@(0x9878370,0xc000),@(0x98b65c0,0x1800))
+    if(!$Discover){$ranges=@(@(0x94ed020,0x91010),@(0x965f9f0,0xc000),@(0x96aee40,0x1800),@(0x96d8150,0xc000),@(0x97162c0,0x1800),@(0x97400b0,0xc000),@(0x977e300,0x1800),@(0x97a81b0,0xc000),@(0x97e6400,0x1800),@(0x9810270,0xc000),@(0x984e4c0,0x1800),@(0x9878370,0xc000),@(0x98b65c0,0x1800))}
     $tickets=foreach($range in $ranges){Send-Request @{event='memory.read';address=$range[0];size=$range[1]}}
     $index=0
     foreach($range in $ranges){

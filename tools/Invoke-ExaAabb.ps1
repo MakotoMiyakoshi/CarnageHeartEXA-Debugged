@@ -1,6 +1,6 @@
 #Requires -Version 7.2
 [CmdletBinding()]
-param([ValidateRange(1,65535)][int]$Port=43892,[switch]$Apply)
+param([ValidateRange(1,65535)][int]$Port=43892,[switch]$Apply,[switch]$IncludeElevation)
 $ErrorActionPreference='Stop'
 # PowerShell 7. The caller supplies a paused, isolated PPSSPP debugger.
 function Read-ExaBytes([int]$Address,[int]$Length){
@@ -49,7 +49,7 @@ try {
  $original=Read-ExaBytes $start 448
  if((Get-ExaDigest $original) -ne 'd6175a6a15af65816a459ee216e4b1228af1a97e608c14b0bbf228ee2a784009'){throw 'Outline mismatch or already patched'}
  if((Get-ExaDigest (Read-ExaBytes 0x08b0d32c 176)) -ne 'f4b9d9fd131baf55932a4f1890d825e23e55de1f5963cab70052df2d6c785016'){throw 'Transform mismatch'}
- if(!$Apply){'Supported build. No change.';return}
+
  # Transpose only the scaled 3x3 basis of the temporary matrix on the stack.
  # Generate lw t0/t1 and sw t1/t0 for each off-diagonal pair.
  $words=foreach($pair in @(@(4,16),@(8,32),@(24,36))){
@@ -84,9 +84,27 @@ try {
  $cpu=Invoke-Debugger @{event='cpu.status'}
  if(!$cpu.stepping -or !$cpu.pc -or ($cpu.pc -ge $start -and $cpu.pc -lt ($start+448)) -or
     ($cpu.pc -ge 0x08b0d2e0 -and $cpu.pc -lt 0x08b0d3dc)){throw 'Unsafe CPU state'}
- try {Write-Verified $block} catch {
-  try {Write-Verified $before} catch {throw 'Rollback failed. Exit without saving.'}
-  throw
+ if($IncludeElevation){
+  . "$PSScriptRoot/ElevationBlock.ps1"
+  Assert-ExaBuild
+  $velocity=Read-ExaBytes 0x08813574 176
+  $patchedVelocity=New-ExaBlock $velocity
+  if((Get-ExaDigest (Read-ExaBytes 0x08812474 268)) -ne 'd5b80325dc2ebb5c511efc32e0b369b6679badbff4214e15bc3004af406a13d7'){throw 'Unexpected allocation path'}
  }
+ if(!$Apply){'Supported build. No change.';return}
+ if($IncludeElevation){Set-ExaBlock $velocity $patchedVelocity}
+ try {
+  Write-Verified $block
+ } catch {
+  $failure=$_
+  $incomplete=$false
+  try {Write-Verified $before} catch {$incomplete=$true}
+  if($IncludeElevation){
+   try {Set-ExaBlock $patchedVelocity $velocity} catch {$incomplete=$true}
+  }
+  if($incomplete){throw 'Rollback incomplete. Exit without saving.'}
+  throw $failure
+ }
+ if($IncludeElevation){'Verified elevation v0.2 with AABB v0.1.'}
  "Verified AABB v0.1 in RAM $(Get-ExaDigest $block). CPU remains paused."
 } finally {$socket.Dispose();$deadline.Dispose()}
