@@ -41,3 +41,28 @@ selector values independently before labeling directions or functions.
    and motion masked by interruption. Compare with v1.2 in a separate run.
    Do not synthesize missing assets or change general refusal logic.
    A design restriction remains possible even when refusal is confirmed.
+
+## p4710 · Japanese disc inspection
+
+TRACE 1.7.2, baseline 42a79e6. Read only the local Japanese UMD 1.01
+image in memory. Use Python 3.9 with assertions enabled and the existing
+pack reader from the North American project at 67f87167. Only the archive
+decoder is reused. The counts come from the Japanese image.
+
+~~~powershell
+python -B p4710_catalog.py ISO UPSTREAM_CHECKOUT
+~~~
+
+Check 37 body definitions × six mirrored direction pairs across walk
+and quick movement. Compare presence, not equal command counts. All
+37 definitions contain 256 script sections. The only two asymmetric
+pairs are Eggnog and Nidhogg normal slots 10 vs 9. Slot 10 contains
+only the end marker in each. Slot 9 has 11 and 13 commands respectively.
+Quick slots 27 and 26 are populated on both. Rusty Nail has both normal
+slots (10 commands each). Bodies lacking both members of a pair are
+not counted as asymmetric. This establishes the omission before loading.
+The runtime test must still show which slot each command requests and
+how an empty slot is handled. The reason for the omission is unknown.
+
+- Reader SHA-256 b7a9d20d2425a3428225087b1dcb93cf701ab3b8bf91cded6979d18cd55a9230
+- Report SHA-256 698b5bea20661a99a3f1db5846a3309072572f397f9f01cf05e4851f7802f7c0
