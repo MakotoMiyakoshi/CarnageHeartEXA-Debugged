@@ -1,6 +1,6 @@
 # v1.2 RC1 • JP ULJM05698 revision 1.01
 
-[Installation / インストール](INSTALL.md) • Experimental offline build.
+[Installation / インストール](INSTALL.md) • [Final normal-boot results](../Validation12.md) • The limitations below describe RC1 testing before p4620.
 TRACE 1.7.2, base f483920. See [the measured problem](../HomeAway.md).
 Build with the v1.1 toolchain using build.sh and phase.S here.
 

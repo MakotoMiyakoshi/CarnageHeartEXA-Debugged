@@ -1,16 +1,16 @@
-# Carnage Heart EXA Debugged v1.1
+# Carnage Heart EXA Debugged v1.2
 
-**[パッチをダウンロード / Download the patch — EXA-JP-v1.1.0-PRX.zip](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/download/v1.1.0/EXA-JP-v1.1.0-PRX.zip)**
+**[パッチをダウンロード / Download the patch — EXA-JP-v1.2.0-PRX.zip](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/download/v1.2.0/EXA-JP-v1.2.0-PRX.zip)**
 
-[日本語の導入手順](#ja) · [English installation](#en) · [Four fixes](#four-bugs-fixed-in-v11) · [GitHub Releases](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.1.0)
+[日本語の導入手順](#ja) · [English installation](#en) · [Five fixes](#five-bugs-fixed-in-v12) · [GitHub Releases](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.2.0)
 
-**旧版との併用は避け、ゲームを通常起動してください。RC1と同一のPRXです。停止後の再射撃や戦闘結果が変わります。**
+**旧版との併用は避け、ゲームを通常起動してください。RC1と同一のPRXです。ターゲットの動作を検出するタイミングや戦闘結果が変わります。**
 
-**Replace older versions and start the game fresh. The PRX is identical to RC1. Reissuing fire after cancellation can change battle outcomes.**
+**Replace older versions and start the game fresh. The PRX is identical to RC1. Target detection timing and battle outcomes can change.**
 
-## v1.1で修正した四つの不具合
+## v1.2で修正した五つの不具合
 
-日本語UMD版 **ULJM05698 1.01** が対象です。Windows版 PPSSPP Gold 2.0.2 で検証しました。四つの修正は通常起動時にまとめて適用されます。ROMは変更しません。
+日本語UMD版 **ULJM05698 1.01** が対象です。Windows版 PPSSPP Gold 2.0.2 で検証しました。五つの修正は通常起動時にまとめて適用されます。ROMは変更しません。
 
 ### 1. 仰角・俯角が大きいと弾道が砲身の向きから外れる
 
@@ -36,9 +36,15 @@
 
 **修正後**　停止時に射撃動作も終了させ、直後の状態判定と再射撃予約を正常化しました。次弾までの準備時間や冷却時間は残ります。徹甲弾の範囲・ガンサイト・方向指定射撃で計144通りの停止時点を検証しました。[射撃停止と連射の検証](tools/Validation11.md)
 
-## Four bugs fixed in v1.1
+### 5. ホームとアウェイで相手の動作を検出する時刻がずれる
 
-All four fixes load together at startup for Japanese UMD **ULJM05698 1.01**. Tested on PPSSPP Gold 2.0.2 for Windows. The ROM stays unchanged.
+各機のプログラムが順番に動くため、先に処理された機体が射撃やジャンプを開始すると、後の機体だけが同じ周期内にそれを検出できました。同じ陣営の機体同士でも処理順によって差が生じます。
+
+**修正後**　全機のプログラム実行直前に動作、シールド、ロック状態を記録します。ターゲットの状態判断にこの記録を使い、自機の判断と対象の選択はその時点の状態を使います。7動作×30通りで、新しい動作を検出する時刻が次の周期にそろいました。熱量や座標の更新、物理演算の式は変更していません。[検証結果](tools/Validation12.md)
+
+## Five bugs fixed in v1.2
+
+All five fixes load together at startup for Japanese UMD **ULJM05698 1.01**. Tested on PPSSPP Gold 2.0.2 for Windows. The ROM stays unchanged.
 
 ### 1. Steep shots flew flatter than the barrel indicated
 
@@ -56,24 +62,30 @@ When the lock and attack targets differed, steering could use the attack target�
 
 Stopping a burst could cancel the remaining rounds while leaving the firing motion active. A firing check could still return true, and the duplicate-command guard could discard a new burst in the same update. Stop firing now ends that motion so the next request can queue. Preparation and cooldown still apply. Tests covered 144 AP stop timings across range, gun sight and directional fire. [Burst tests](tools/Validation11.md)
 
+### 5. Target detection depended on execution order
+
+An OKE running later could detect an earlier OKE starting to fire or jump in the same tick. Reversing the order delayed detection by a tick. This could happen within a team as well as across sides.
+
+The plugin samples actions, shields and locks before any OKE program runs. Target checks share this snapshot. Self checks and target selection stay live. Across 210 directed action checks, all observers detected the new action on the next tick. Heat, coordinates and physics formulas retain their original updates. [Release tests](tools/Validation12.md)
+
 <a id="ja"></a>
 
 ## 日本語での導入手順（Windows 11）
 
-日本語UMD版 **ULJM05698 1.01** 用です。仰角・俯角、被弾判定枠、自動旋回、射撃停止と再射撃を修正します。Windows 版 PPSSPP Gold 2.0.2 で検証しました。オフライン専用です。GitHubのアカウント、デバッガ、チート設定は不要です。
+日本語UMD版 **ULJM05698 1.01** 用です。仰角・俯角、被弾判定枠、自動旋回、射撃停止と再射撃、ターゲット状態の取得時刻差を修正します。Windows 版 PPSSPP Gold 2.0.2 で検証しました。オフライン専用です。GitHubのアカウント、デバッガ、チート設定は不要です。
 
 ### 1. 配布用ZIPをダウンロードする
 
 1. 上の「パッチをダウンロード」を押します。すでに配布用ZIPを入手した方は手順2へ進んでください。
-2. GitHubのトップページから探す場合は、右側の「Releases」から [v1.1.0 の配布ページ](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.1.0) を開きます。
-3. ページ下部の「Assets」を開き、**EXA-JP-v1.1.0-PRX.zip** をクリックします。
+2. GitHubのトップページから探す場合は、右側の「Releases」から [v1.2.0 の配布ページ](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.2.0) を開きます。
+3. ページ下部の「Assets」を開き、**EXA-JP-v1.2.0-PRX.zip** をクリックします。
 
 **間違えやすい点**　緑の「Code」→「Download ZIP」や「Source code (zip)」は開発用です。`CarnageHeartEXA-Debugged-main.zip` にはパッチ本体が入っていません。上のリンクから配布用ZIPを入手してください。
 
 ### 2. ZIPを展開し、コピー元を開く
 
 1. **Windowsキー + E** でエクスプローラーを開き、「ダウンロード」を選びます。保存先を変更した場合はそのフォルダーを開きます。
-2. `EXA-JP-v1.1.0-PRX.zip` を右クリックし、「すべて展開」→「展開」を押します。
+2. `EXA-JP-v1.2.0-PRX.zip` を右クリックし、「すべて展開」→「展開」を押します。
 3. 展開されたフォルダーで **PSP → PLUGINS** と開きます。
 4. `EXACombined` の中に `combined.prx` と `plugin.ini` があることを確認し、一つ上の `PLUGINS` に戻ります。このウィンドウを開いたままにします。
 
@@ -119,20 +131,20 @@ PPSSPPを終了し、`EXACombined` を `PLUGINS` の外へ移してから通常�
 
 ## English installation guide (Windows 11)
 
-For the **Japanese UMD release ULJM05698 1.01**. The patch fixes projectile elevation and depression, hit bounds, Auto Rotate and Stop firing / immediate reissue. Tested on PPSSPP Gold 2.0.2 for Windows. Use offline only. No GitHub account, debugger or cheats required.
+For the **Japanese UMD release ULJM05698 1.01**. The patch fixes projectile elevation and depression, hit bounds, Auto Rotate, Stop firing / immediate reissue and target state timing. Tested on PPSSPP Gold 2.0.2 for Windows. Use offline only. No GitHub account, debugger or cheats required.
 
 ### 1. Download the release ZIP
 
 1. Click **Download the patch** at the top. If you already have the release ZIP, skip to step 2.
-2. To find it from the GitHub project page, look for **Releases** on the right and open the [v1.1.0 release](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.1.0).
-3. Expand **Assets** near the bottom and click **EXA-JP-v1.1.0-PRX.zip**.
+2. To find it from the GitHub project page, look for **Releases** on the right and open the [v1.2.0 release](https://github.com/MakotoMiyakoshi/CarnageHeartEXA-Debugged/releases/tag/v1.2.0).
+3. Expand **Assets** near the bottom and click **EXA-JP-v1.2.0-PRX.zip**.
 
 **Common mistake** — The green **Code → Download ZIP** button and **Source code (zip)** provide developer files. If your file is named `CarnageHeartEXA-Debugged-main.zip`, it lacks the compiled plugin. Use the download link above.
 
 ### 2. Extract the ZIP and find the folder to copy
 
 1. Press **Windows key + E** to open File Explorer. Select **Downloads** or the folder where you saved the ZIP.
-2. Right-click `EXA-JP-v1.1.0-PRX.zip`, select **Extract All**, then **Extract**.
+2. Right-click `EXA-JP-v1.2.0-PRX.zip`, select **Extract All**, then **Extract**.
 3. In the extracted folder, open **PSP → PLUGINS**.
 4. Check that `EXACombined` contains `combined.prx` and `plugin.ini`. Go back up one level to `PLUGINS`. Keep this window open.
 
@@ -174,11 +186,11 @@ Close PPSSPP, move `EXACombined` outside `PLUGINS`, then launch the game normall
 
 ## Release and verification
 
-[Release tests](tools/Validation11.md) · [Source](tools/prx11/combined.c) · [Build and RC1 tests](tools/prx11/) · [Install](tools/prx11/INSTALL.md)
+[Release tests](tools/Validation12.md) · [Source](tools/prx12/combined.c) · [Build and RC1 tests](tools/prx12/) · [Install](tools/prx12/INSTALL.md)
 
-- ZIP SHA-256 `ad5643106f1638ceb54ab07e1a805e181ed191b3a4e1e01d0f580600d753edde`
-- PRX SHA-256 `43b44232b7069cb64deb8356a2b1f1830b41b37305055ca734cc8c7bb5d9018e`
-- Earlier tests for [v1.0](tools/Validation10.md) and [v0.4](tools/Validation04.md).
+- ZIP SHA-256 `ebe419efcf4d905780e291d5ed834b7bf5371ae9fcbea6a97fe11b46df2c5018`
+- PRX SHA-256 `fa3de763398f38a0ef97ecd84530379a58fc5f5546e768eea6b52014911b76a3`
+- Earlier tests for [v1.1](tools/Validation11.md), [v1.0](tools/Validation10.md) and [v0.4](tools/Validation04.md).
 
 ## Evidence and open questions
 
