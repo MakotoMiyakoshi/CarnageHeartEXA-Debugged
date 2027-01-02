@@ -1,7 +1,7 @@
 #Requires -Version 7.2
 param([Parameter(Mandatory)][string]$Lab,[Parameter(Mandatory)][string]$Run,
  [Parameter(Mandatory)][int]$Port,
- [ValidateSet('Panel','Order','Patched','Reverse')][string]$Stage='Panel',
+ [ValidateSet('Panel','Order','Patched','Reverse','Actions')][string]$Stage='Panel',
  [string]$BlockDirectory)
 $ErrorActionPreference='Stop'
 if((Get-FileHash "$Lab/r22zero.ppst").Hash -ne 'CC3E5665178548924D8519A99147FF95AA744E40AC1F69057203C7E0255D833D' -or
@@ -205,8 +205,41 @@ function Reverse-Order {
   $rows|Set-Content "$run/reverse-$j.txt"
  }
 }
+$cases=[ordered]@{
+ fire=@(4,0xe7,2,0,30,1,2,1)
+ melee=@(5,0xe3,2,0,0)
+ guard=@(6,0xe4,2,0,15,0)
+ special=@(7,0xe5,2,0,0)
+ move=@(1,0xde,2,0,0,60,0)
+ turn=@(2,0xdf,2,0,0,90,0)
+ lock=@(11,0xf1,2,3)
+ jump=@(3,0xe0,2,8,0)
+ fireAsJump=@(3,0xe7,2,0,30,1,2,1)
+}
+function Run-Case($name,$j){
+ Init $j 8 16
+ $pr=Word ($units[0]+0x1efc)
+ $cmd=$cases[$name]
+ Put ($pr+82) @($cmd[0])
+ Put ($pr+104) $cmd[1..($cmd.Length-1)]
+ Int ($units[$j]+0xaf24) (100*(6-$j))
+ $null=Step-Exa 1349998
+ $lines=foreach($t in -1..2){
+  if($t -ge 0){$null=Step-Exa 33333}
+  for($i=0;$i -lt 6;$i++){
+   $o=Read-ExaRange ($units[$i]+0x1ae0) 0x9460
+   $v=foreach($off in 0x1ae0,0x1f08,0x1f0c,0x1f10,0x9f74,0xaf1c,0xaf20){[BitConverter]::ToInt32($o,($off-0x1ae0))}
+   "$t $i "+($v -join ' ')
+  }
+ }
+ Assert-Sites 0
+ $lines|Set-Content "$run/$name-$j.txt"
+ "$name $j "+($lines[6+$j])+" | "+($lines[6])+" | "+($lines[11])
+}
+
 try{
  switch($Stage){
+ 'Actions'{foreach($j in 0..5){foreach($case in $cases.Keys){Run-Case $case $j}}}
  'Panel'{
  Init 3
 $ids=foreach($u in $units){"$(Word ($u+0x9f84)) $(Word ($u+0x9f88)) $(Word ($u+0x1ef0))"}
