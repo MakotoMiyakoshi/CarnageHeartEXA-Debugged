@@ -101,7 +101,7 @@ static int movement_layout(void){
            matches((void*)0x08a6c4b0,144,"71a5cc0a59d666b97f398bec4c9dcb607128b47e76f9de06ec2a4dda9c701b12");
 }
 static void reflect(Pose *dst,const Pose *src){
-    /* Sagittal reflection. All Nidhogg bones are on the center chain.
+    /* Sagittal reflection. Nidhogg defines no joint swap pairs.
      * Negate translation X and the Y,Z components of each quaternion. */
     *dst=*src;
     dst->word[0]^=0x80000000u;
