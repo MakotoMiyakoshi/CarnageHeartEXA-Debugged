@@ -1,7 +1,7 @@
 #Requires -Version 7.2
 param([Parameter(Mandatory)][string]$Lab,[Parameter(Mandatory)][string]$Run,
  [Parameter(Mandatory)][int]$Port,
- [ValidateSet('Panel','Order','Patched','Reverse','Actions')][string]$Stage='Panel',
+ [ValidateSet('Panel','Order','Patched','Reverse','Actions','States','Loss')][string]$Stage='Panel',
  [string]$BlockDirectory)
 $ErrorActionPreference='Stop'
 if((Get-FileHash "$Lab/r22zero.ppst").Hash -ne 'CC3E5665178548924D8519A99147FF95AA744E40AC1F69057203C7E0255D833D' -or
@@ -237,8 +237,94 @@ function Run-Case($name,$j){
  "$name $j "+($lines[6+$j])+" | "+($lines[6])+" | "+($lines[11])
 }
 
+function Prepare-State($kind,$j,$heat,$source){
+ Init $j 8 $source
+ $pr=Word ($units[0]+0x1efc)
+ $a=$units[$j]
+ $hw=Word ($a+0x94)
+ switch($kind){
+ 'shield'{
+   if((Word ($hw+0x2bc)) -or (Word ($a+0xa2a0))){throw 'fixture'}
+   Int ($hw+0x2bc) 9
+   Int ($a+0xa2a0) 1
+   Put ($pr+82) @(9)
+   Put ($pr+104) @(0xed,2,0,0,0,0,0,0)
+ }
+ 'hit'{
+   Put ($pr+82) @(8)
+   Put ($pr+104) @(0xc1,2,0,0,0,0,0,0)
+   Put ($pr+24) @(0xf1,4,0)
+   Put ($pr+56) @(0xe9,7,0)
+   # Lock, aim and fire via cells 3 -> 7 -> 2 via NW
+   Put ($pr+16) @(0xeb,6,0,0,8,1)
+   Put ($pr+40) @(0xc1,2,0)
+   Put ($pr+9) @(4)
+   foreach($idx in $(if($j -lt 3){3..5}else{0..2})){Int ($units[$idx]+0x1f08) 3}
+ }
+ 'heat'{
+   Put ($pr+82) @(10)
+   Put ($pr+104) @(0xe7,2,0,30,1,8,1,0)
+ }
+ }
+ $null=Step-Exa 1349998
+ if($heat){Int ($a+4) $heat}
+}
+function State-Trial($kind,$j=4,$heat=0,$steps=5){
+ Prepare-State $kind $j $heat 16
+ $a=$units[$j]
+ $lines=foreach($t in -1..$steps){
+  if($t -ge 0){$null=Step-Exa 33333}
+  $v=foreach($i in 0..5){
+    $o=Read-ExaRange ($units[$i]+0x1ae0) 0x9460
+    foreach($off in 0x1ae0,0x1f0c,0x9f74,0xaf20,0xa2b0,0xa304){[BitConverter]::ToInt32($o,($off-0x1ae0))}
+  }
+  "$t $(Word ($a+4)) "+($v -join ' ')
+ }
+ Assert-Sites 0
+ $lines|Set-Content "$run/$kind-$j-$heat.txt"
+}
+function Loss-Trial([int]$offset,[int]$source){
+ Prepare-State hit 1 0 $source
+ $a=$units[1]
+ $null=Step-Exa (33333*(133+$offset))
+ $out=foreach($t in 0..3){
+  if($t -eq 1){Int ($units[0]+0xaf20) -777700;Int ($units[2]+0xaf20) 888800}
+  if($t){$null=Step-Exa 33333}
+  "$t $(Word ($a+0x1ae0)) "+($(foreach($i in 0,2){$u=$units[$i];foreach($off in 0x9f74,0x1f0c,0xaf20){Word ($u+$off)}}) -join ' ')
+ }
+ $out|Set-Content "$run/loss-$offset-$source.txt"
+ $out
+}
+function Loss-Trace {
+ Loss-Trial 0 16
+ $lines=foreach($i in 0,2){
+  $us=At-Exa 0x08854d2c
+  $who=Get-Reg s0
+  if($who -ne $units[$i]){throw "caller $who"}
+  "$i $(Get-Reg s2) $(Get-Reg v0) $(Word ($who+0x9f74)) $(Word ($who+0xaf20))"
+ }
+ $lines|Set-Content "$run/loss-trace.txt"
+ $lines
+}
+
 try{
  switch($Stage){
+ 'States'{
+  foreach($j in 1,4){
+   State-Trial shield $j
+   State-Trial heat $j 2185 15
+   State-Trial hit $j 0 145
+  }
+  State-Trial heat 4 0 16
+  State-Trial heat 4 9999 3
+ }
+ 'Loss'{
+  Loss-Trial -1 16
+  Loss-Trial 1 16
+  Loss-Trial 0 8
+  Loss-Trial 0 13
+  Loss-Trace
+ }
  'Actions'{foreach($j in 0..5){foreach($case in $cases.Keys){Run-Case $case $j}}}
  'Panel'{
  Init 3
