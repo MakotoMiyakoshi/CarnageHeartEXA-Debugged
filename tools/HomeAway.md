@@ -138,3 +138,111 @@ completed inputs agreed. New clocks can change the private digest.
 
 - Input manifest SHA-256 `4cbd4bce26bd009eb05000710a33a89547aa94c0e3c39291ce4225c15ff8006d`
 - Report SHA-256 `8a7057ad812e98468067d14962c8418765fc4a7205c5b7f68bc6560c6c50014e`
+
+## Follow-up • p4510–4530
+
+Same offline stock JP checkpoint, emulator and 90 chips/s as p4500.
+No changes to the release. All numbers below refer to observer decisions,
+not separate battles. The actor was selected through the program start
+cell and all observers locked it by ID.
+
+### p4510 • action onset and reciprocal lock
+
+Capture commit 06b444b. For each of seven actions, six actor slots
+times five observers produced 15 same-update and 15 next-update detections.
+The split followed order for **all 210** observer transitions. Action
+code counters went from zero to nonzero with the same split.
+
+| Program | Criterion |
+|---|---|
+| Move, turn, jump | Target categories 1, 2, 3 |
+| Directional fire, melee, guard, special | Categories 4, 5, 6, 7 |
+| Actor locks the opposite slot (1↔6, 2↔5, 3↔4) | Category 11 true same update in 3 cases and next in 3. Other 24 stayed false |
+| Fire with jump query | 30 false despite a nonzero firing code |
+
+Four sample epochs per run from one before onset through two after.
+54 runs in total. The first actor-slot pilot was retained for that slot.
+Results describe the start of actions, not the moment a projectile appears.
+
+### p4520 • different update phases
+
+Capture commit e94afb7. Outcomes for two slots, IDs 2 and 5. These
+additional experiments use separate stimuli. Do not pool them with p4510.
+
+- Shield. The checkpoint had no equipped options. For this synthetic
+  test only, assigned option type 9 to the shared first hardware slot and
+  one use to the actor in volatile memory. Issued the actual Activate
+  Option chip. Verified timer activation. Of 10 observer decisions, 5
+  detected activation immediately and 5 on the next update, by slot order.
+  A naturally equipped team has not been tested.
+- Heat. Seeded heat at 2185 before the burst. On each actor the F8 shot
+  raised sampled heat from 2108 to 2213 (threshold 2200). All five observers
+  first reported overheating together one update later. They also cleared
+  together after cooling. Initial values 0 and 9999 supplied negative
+  and positive controls on ID 5. No claim about other heat sources.
+- Impact. Three opposing F8 shooters fired on the middle slot. Its two
+  teammates, one before and one after it, agreed on reaction and action
+  code for every locked sample. At sample 98 for ID 2 and 70 and 110
+  for ID 5, motion 87 appeared. Both observers detected it on the next
+  update in all three cases. This does not establish timing for melee
+  damage or for every impact. A pilot's branch phase was misaligned and
+  excluded. The aligned 55-step attempt showed no reaction, so the final
+  window extended through sample 145. The validator originally expected
+  continuous lock and stopped on losing the target. It now checks lock
+  loss explicitly and excludes those samples from reaction comparisons.
+
+### A separate observation on target loss
+
+The two observers lost ID 2 at sample 133. Their action-code destinations
+retained 96.00 while the movement query returned false. The ID 5 pair
+lost its lock at 137. A controlled replay around the ID 2 transition
+wrote distinct sentinel values to the two destination counters. Before
+loss a valid read replaced both. At and after loss both sentinels survived
+for action code, and at loss they also survived for height. Target ID
+instead became zero. At 0x08854D2C the action-code failure path returned
+0x0C in both observers with lock index -1. A stale counter therefore does
+not prove the old target was read again. Guard dependent program branches
+with a valid target check. No general counter-clearing fix is justified.
+Other loss causes such as deliberate unlock or jamming remain untested.
+
+### p4530 • feasibility only
+
+A debugger probe recorded the actual return values on the last idle
+update. On the onset update only, at the two target-only call returns
+(0x088550A0 and 0x08846D14), it substituted the recorded value when
+different. Read-only observations continued on the next update. This
+is a controlled intervention at a known transition, not a general
+snapshot implementation. It does not freeze an actor or delay a complete
+observer program. Actors 3 and 4, five observers each, for jump, guard,
+melee and fire. All 40 detected onset together on the next update with
+matching action codes. Unmodified intermediate results matched p4510.
+Actor main motion and last chip matched the baseline in this short
+window. Ammunition was still full. No inference about subsequent shots,
+self-query chips, combat balance or PRX performance follows.
+
+For any candidate implementation, sample relevant target state before
+the first OKE program. Retain current lock validity, self decisions,
+and failed-read behavior. A blanket one-update delay would also delay
+observations that are already consistent. Test link changes, cancellation,
+self checks, stale identifiers and independent fixtures before adoption.
+
+### Repeat and audit
+
+Use the same private inputs and isolated instance described above,
+a new output folder, and no plugin. The final capture script consolidates
+the separate trial commands. Never use on a personal play session.
+
+```powershell
+foreach ($stage in 'Actions','States','Loss','Probe') {
+    ./tools/Capture-HomeAway.ps1 -Lab ARCHIVES -Run OUT -Port PORT -Stage $stage
+}
+python -B p4510_actions.py OUT
+python -B p4520_states.py OUT
+python -B p4530_phase.py OUT
+```
+
+Report SHA-256 values in order
+
+- `3cec1d5403b07469aa752f5ab8e31e09ea2561b440f5ccb3f6f367f14a623057`
+- `59406cda879213103ec81beaf7d09ffd23ad011cb34321bb74dcd458b7d7cea3`
+- `4a717bee9a524ee9ee0f9481fed5f7401add2eb4fd65b5d1d3174e3614974836`

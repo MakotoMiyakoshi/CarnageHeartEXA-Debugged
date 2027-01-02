@@ -1,7 +1,7 @@
 #Requires -Version 7.2
 param([Parameter(Mandatory)][string]$Lab,[Parameter(Mandatory)][string]$Run,
  [Parameter(Mandatory)][int]$Port,
- [ValidateSet('Panel','Order','Patched','Reverse','Actions','States','Loss')][string]$Stage='Panel',
+ [ValidateSet('Panel','Order','Patched','Reverse','Actions','States','Loss','Probe')][string]$Stage='Panel',
  [string]$BlockDirectory)
 $ErrorActionPreference='Stop'
 if((Get-FileHash "$Lab/r22zero.ppst").Hash -ne 'CC3E5665178548924D8519A99147FF95AA744E40AC1F69057203C7E0255D833D' -or
@@ -307,8 +307,45 @@ function Loss-Trace {
  $lines
 }
 
+function Probe-Phase($name,[int]$j){
+ Init $j 8 16
+ $pr=Word ($units[0]+0x1efc)
+ $cmd=$cases[$name]
+ Put ($pr+82) @($cmd[0])
+ Put ($pr+104) $cmd[1..($cmd.Length-1)]
+ $null=Step-Exa 1316665
+ $pcs=@(0x088550a0,0x08846d14)
+ $lines=[Collections.Generic.List[string]]::new()
+ $old=@{}
+ try{
+  foreach($pc in $pcs){Break-Exa $pc}
+  foreach($t in -1..1){
+   for($i=0;$i -lt 6;$i++){
+    if($i -eq $j){continue}
+    foreach($pc in $pcs){
+     $s=Wait-Exa
+     if($s.pc -ne $pc -or (Get-Reg s0) -ne $units[$i] -or (Word ($units[$i]+0x9f74)) -ne $j){throw 'order'}
+     $key="$i-$pc"
+     $v=Get-Reg v0
+     if($t -eq -1){$old[$key]=$v}
+     if($t -eq 0 -and $old[$key] -ne $v){
+      $null=Invoke-Debugger @{event='cpu.setReg';name='v0';value=$old[$key]}
+     }
+     $lines.Add("$t $i $pc $v $(Get-Reg v0) $($s.us)")
+    }
+   }
+   $null=Step-Exa 2000
+   foreach($u in $units){
+    $lines.Add("end $t $(Word ($u+0x1ae0)) $(Word ($u+0x1f0c)) $(Word ($u+0xaf20)) $(Word ($u+0xa304))")
+   }
+  }
+ }finally{foreach($pc in $pcs){Clear-Exa $pc}}
+ Assert-Sites 0
+ $lines|Set-Content "$run/probe-$name-$j.txt"
+}
 try{
  switch($Stage){
+ 'Probe'{foreach($case in 'jump','fire','guard','melee'){foreach($j in 2,3){Probe-Phase $case $j}}}
  'States'{
   foreach($j in 1,4){
    State-Trial shield $j
